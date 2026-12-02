@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="صفحة فحص الرسائل في مرصاد.">
+  <title>فحص رسالة | مرصاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html#home" aria-label="مرصاد - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+        <a href="../index.html">الرئيسية</a>
+        <a href="messages.html" aria-current="page">فحص رسالة</a>
+        <a href="links.html">فحص رابط</a>
+        <a href="images.html">فحص صورة</a>
+        <a href="audio.html">فحص الصوت</a>
+        <a href="reports.html">التقارير</a>
+        <a href="about.html">عن مرصاد</a>
+      </nav>
+      <a class="header-cta" href="#message-check">افحص رسالة <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell analyzer-section" id="message-check">
+      <div class="container analyzer-grid">
+        <div class="analyzer-intro">
+          <span class="eyebrow">١ — تحليل نصّي</span>
+          <h1>هل تبدو الرسالة <span>مريبة؟</span></h1>
+          <p>حلّل النص بحثاً عن مؤشرات مثل طلب رمز التحقق، الاستعجال، الجوائز غير المتوقعة أو طلب الدفع المسبق.</p>
+          <ul class="check-list">
+            <li><span>✓</span> المؤشرات تُعرض مع سببها</li>
+            <li><span>✓</span> لا تحفظ المنصة الرسائل</li>
+            <li><span>✓</span> النتيجة تقدير توعوي وليست حكماً نهائياً</li>
+          </ul>
+        </div>
+        <form class="analyzer-card" id="message-form">
+          <div class="card-heading"><div class="heading-icon">▤</div><div><h3>فحص رسالة</h3><p>الصق محتوى الرسالة هنا</p></div><span class="local-badge" id="message-source">فحص إرشادي</span></div>
+          <label class="sr-only" for="message-input">نص الرسالة المراد تحليلها</label>
+          <textarea id="message-input" maxlength="5000" placeholder="مثال: تم إيقاف حسابك مؤقتاً، أرسل رمز التحقق الآن..." dir="auto"></textarea>
+          <div class="input-meta"><span>لا تُدخل كلمات مرور أو رموز تحقق حقيقية.</span><span id="message-count">0 / 5000</span></div>
+          <div class="sample-row"><span>جرّب مثالاً:</span><div id="message-samples" class="sample-buttons" aria-label="أمثلة رسائل"></div></div>
+          <button class="button button-primary button-full" id="analyze-message" type="submit"><span>حلّل الرسالة</span><span aria-hidden="true">←</span></button>
+          <p class="form-error" id="message-error" role="alert" hidden></p>
+          <div class="result-slot" id="message-result" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span></a>
+      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a href="#main-content" class="back-top">العودة للأعلى ↑</a>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 مرصاد — نموذج أولي</span><span>حافظ على خصوصيتك، تحقّق قبل النقر.</span></div>
+  </footer>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/app.js?v=20261202"></script>
+</body>
+</html>

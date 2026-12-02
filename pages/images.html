@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="صفحة تحليل الصور واستخراج النص في مرصاد.">
+  <title>فحص صورة | مرصاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html#home" aria-label="مرصاد - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+        <a href="../index.html">الرئيسية</a>
+        <a href="messages.html">فحص رسالة</a>
+        <a href="links.html">فحص رابط</a>
+        <a href="images.html" aria-current="page">فحص صورة</a>
+        <a href="audio.html">فحص الصوت</a>
+        <a href="reports.html">التقارير</a>
+        <a href="about.html">عن مرصاد</a>
+      </nav>
+      <a class="header-cta" href="#image-check">افحص صورة <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell analyzer-section" id="image-check">
+      <div class="container analyzer-grid">
+        <div class="analyzer-intro">
+          <span class="eyebrow">٣ — تحليل صورة</span>
+          <h1>هل تحمل الصورة <span>نصاً يستحق التحقق؟</span></h1>
+          <p>ارفع صورة لاستخراج النص ثم قراءة مؤشرات الاحتيال إن توفرت. تدعم الصفحة الصيغ المتاحة حالياً فقط.</p>
+          <ul class="check-list">
+            <li><span>✓</span> قراءة النص الظاهر في الصورة</li>
+            <li><span>✓</span> معالجة الإطار أو الصفحة الأولى فقط للصيغ المتعددة</li>
+            <li><span>✓</span> النتيجة توعوية ولا تثبت سلامة الصورة أو الاحتيال</li>
+          </ul>
+        </div>
+        <form class="analyzer-card" id="image-form">
+          <div class="card-heading">
+            <div class="heading-icon">▧</div>
+            <div><h3>فحص صورة</h3><p>اختر ملف صورة من جهازك</p></div>
+            <span class="local-badge" id="image-source">فحص إرشادي</span>
+          </div>
+          <div class="image-file-picker">
+            <input
+              id="image-input"
+              name="file"
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,.bmp,.tiff,.tif,.gif,.avif"
+              dir="ltr"
+            >
+            <label class="image-file-button" for="image-input">اختار صورة</label>
+          </div>
+          <div class="image-display-name">
+            <label for="image-file-name">اسم العرض للصورة</label>
+            <input
+              class="image-file-name"
+              id="image-file-name"
+              name="image-display-name"
+              type="text"
+              value=""
+              placeholder="لا توجد صورة مختارة"
+              dir="ltr"
+              autocomplete="off"
+            >
+          </div>
+          <div class="input-meta">
+            <span>الصيغ المدعومة: PNG، JPG/JPEG، WebP، BMP، TIFF/TIF، GIF، AVIF.</span>
+          </div>
+          <button class="button button-primary button-full" id="analyze-image" type="submit">
+            <span>حلّل الصورة</span>
+            <span aria-hidden="true">←</span>
+          </button>
+          <p class="form-error" id="image-error" role="alert" hidden></p>
+          <div class="result-slot" id="image-result" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="../index.html#home">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a href="#main-content" class="back-top">العودة للأعلى ↑</a>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 مرصاد — نموذج أولي</span>
+      <span>حافظ على خصوصيتك، تحقّق قبل النقر.</span>
+    </div>
+  </footer>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/app.js?v=20261202"></script>
+</body>
+</html>

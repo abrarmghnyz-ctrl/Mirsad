@@ -1,0 +1,9 @@
+{
+  "name": "mirsad",
+  "version": "0.2.0",
+  "private": true,
+  "description": "MIRSAD Arabic cybersecurity awareness prototype",
+  "scripts": {
+    "test": "node --test tests/analyzer.test.js tests/api-client.test.js tests/audio-page.test.js"
+  }
+}

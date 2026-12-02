@@ -1,0 +1,54 @@
+{
+  "messages": [
+    {
+      "id": "sample-message-verification",
+      "label": "طلب رمز تحقق",
+      "value": "البنك: سيتم إيقاف حسابك خلال ساعة. أرسل رمز التحقق فوراً لتأكيد هويتك.",
+      "expectedClassification": "high",
+      "indicators": ["credential-request", "urgency", "personal-information", "impersonation"],
+      "advice": ["لا تشارك رمز التحقق", "تحقق عبر تطبيق البنك الرسمي"]
+    },
+    {
+      "id": "sample-message-prize",
+      "label": "جائزة ورسوم",
+      "value": "مبروك! فزت بجائزة مالية. ادفع رسوم التوصيل الآن لاستلامها.",
+      "expectedClassification": "high",
+      "indicators": ["prize-or-offer", "advance-payment"],
+      "advice": ["لا تدفع للحصول على جائزة غير متوقعة", "تحقق من الجهة المرسلة"]
+    },
+    {
+      "id": "sample-message-normal",
+      "label": "تذكير عادي",
+      "value": "تذكير: موعد اجتماع الفريق غداً الساعة العاشرة صباحاً. نراك على خير.",
+      "expectedClassification": "low",
+      "indicators": [],
+      "advice": ["تحقق من المرسل قبل مشاركة بيانات"]
+    }
+  ],
+  "urls": [
+    {
+      "id": "sample-url-deceptive",
+      "label": "نطاق مضلل",
+      "value": "http://secure-paypal.login.account.example.invalid/login",
+      "expectedClassification": "high",
+      "indicators": ["no-https", "many-subdomains", "brand-in-domain", "deceptive-wording"],
+      "advice": ["لا تفتح الرابط", "استخدم الموقع أو التطبيق الرسمي"]
+    },
+    {
+      "id": "sample-url-ip",
+      "label": "عنوان IP",
+      "value": "http://192.0.2.10/account/verify",
+      "expectedClassification": "medium",
+      "indicators": ["no-https", "ip-host"],
+      "advice": ["تحقق من مصدر الرابط مستقلاً"]
+    },
+    {
+      "id": "sample-url-test",
+      "label": "رابط اختبار",
+      "value": "https://support.example.com/security",
+      "expectedClassification": "low",
+      "indicators": [],
+      "advice": ["النتيجة المنخفضة لا تثبت سلامة الموقع"]
+    }
+  ]
+}

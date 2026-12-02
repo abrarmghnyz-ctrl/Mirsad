@@ -1,0 +1,13 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx==0.29.0
+Pillow==13.0.0
+pytesseract==0.3.13
+python-multipart==0.0.34
+av==19.0.2
+ctranslate2==4.9.1
+faster-whisper==1.2.1
+lingua-language-detector==2.2.0
+numpy==2.5.5
+wordfreq==3.1.1

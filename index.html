@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="مرصاد: منصة توعوية لتحليل مؤشرات الاحتيال والتصيد في الرسائل والروابط.">
+  <title>مرصاد | وعيٌ رقمي يبدأ بالتحقق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="مرصاد - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+        <a href="index.html" aria-current="page">الرئيسية</a>
+        <a href="pages/messages.html">فحص رسالة</a>
+        <a href="pages/links.html">فحص رابط</a>
+        <a href="pages/images.html">فحص صورة</a>
+        <a href="pages/audio.html">فحص الصوت</a>
+        <a href="pages/reports.html">التقارير</a>
+        <a href="pages/about.html">عن مرصاد</a>
+      </nav>
+      <a class="header-cta" href="pages/messages.html">ابدأ الفحص <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero section-shell" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span> منصة توعوية عربية للأمن الرقمي</div>
+          <h1>توقّف لحظة.<br><span>تحقّق قبل أن تثق.</span></h1>
+          <p class="hero-lede">مرصاد يساعدك على قراءة مؤشرات الاحتيال والتصيد في الرسائل والروابط، ويشرح لك ما الذي يستحق الانتباه — لتتخذ قرارك بوعي.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="pages/messages.html">افحص رسالة <span aria-hidden="true">←</span></a>
+            <a class="button button-quiet" href="pages/links.html">افحص رابطاً <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-note"><span aria-hidden="true">✦</span> تحليل توعوي قائم على قواعد واضحة، دون فتح الروابط.</div>
+          <p class="data-disclosure">عند الفحص، يُرسل نص الرسالة أو عنوان الرابط الذي تقدّمه إلى خادم التحليل (Python / FastAPI). في الإعداد الافتراضي الحالي، يعمل الخادم على جهازك. تجنّب تضمين كلمات المرور أو بيانات الدخول أو المعلومات الشخصية الحساسة في المحتوى المُرسل.</p>
+        </div>
+        <div class="hero-visual" aria-label="رسم توضيحي لدرع رقمي">
+          <div class="visual-orbit orbit-one"></div>
+          <div class="visual-orbit orbit-two"></div>
+          <div class="visual-card">
+            <div class="visual-card-top"><span class="mini-icon">◈</span><span>مؤشر التحقق</span><span class="live-pill">نشط</span></div>
+            <div class="shield-wrap"><div class="shield">✓</div><span class="scan-line"></span></div>
+            <div class="visual-card-bottom"><span>الوعي هو خط الدفاع الأول</span><span class="tiny-bars"><i></i><i></i><i></i><i></i></span></div>
+          </div>
+          <span class="float-tag tag-top"><span>⌁</span> افحص قبل النقر</span>
+          <span class="float-tag tag-bottom"><span>◎</span> قرارك لك</span>
+          <div class="visual-cross cross-one">+</div><div class="visual-cross cross-two">+</div>
+        </div>
+      </div>
+      <div class="container trust-row">
+        <span>مرصاد لا يستبدل حكمك — بل يمنحك مؤشرات أوضح</span>
+        <div><span class="trust-icon">◉</span> لا نفتح الروابط</div><div><span class="trust-icon">⌑</span> لا تُدخل كلمات مرور</div><div><span class="trust-icon">✳</span> تفسير مفهوم</div>
+      </div>
+    </section>
+
+    <section class="section-shell feature-section" id="how-it-works">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">ببساطة ووضوح</span><h2>من الشك إلى <span>خطوة آمنة</span></h2></div>
+          <p>لا يحتاج الأمر إلى خبرة تقنية. أرسل النص أو الرابط كما وصلك، واقرأ المؤشرات والنصائح قبل اتخاذ أي إجراء.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>أدخل المحتوى</h3><p>انسخ الرسالة أو عنوان الرابط المشكوك فيه. لا تضغط عليه ولا تفتحه.</p></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon">⌘</div><h3>نحلّل المؤشرات</h3><p>يحلّل خادم Python / FastAPI أنماط الاستعجال والطلبات الحساسة وبنية الرابط.</p></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>اختر بوعي</h3><p>اطّلع على مستوى الخطر وسبب التنبيه، ثم اتبع الإرشادات المناسبة.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell awareness-section" id="awareness">
+      <div class="container awareness-panel">
+        <div><span class="eyebrow">تذكّر دائماً</span><h2>ثلاث عادات تصنع <span>فرقاً كبيراً</span></h2></div>
+        <div class="awareness-items">
+          <article><span>01</span><div><h3>تحقّق من المصدر</h3><p>تواصل مع الجهة عبر تطبيقها أو رقمها الرسمي، لا عبر بيانات الرسالة.</p></div></article>
+          <article><span>02</span><div><h3>احمِ رموزك</h3><p>لا تشارك كلمة المرور أو رمز التحقق لمرة واحدة مع أي شخص.</p></div></article>
+          <article><span>03</span><div><h3>لا تدع الاستعجال يقرر</h3><p>المهلة القصيرة والتهديد أو الجائزة المفاجئة إشارات تستحق التوقف.</p></div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span></a>
+      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a href="#home" class="back-top">العودة للأعلى ↑</a>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 مرصاد — نموذج أولي</span><span>حافظ على خصوصيتك، تحقّق قبل النقر.</span></div>
+  </footer>
+
+  <script src="js/navigation.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/ai-adapter.js"></script>
+  <script src="js/api-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

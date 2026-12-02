@@ -1,0 +1,47 @@
+﻿# Python environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+
+# Node dependencies and build output
+node_modules/
+dist/
+build/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# AI models and generated model artifacts
+models/
+artifacts/
+*.safetensors
+*.onnx
+*.joblib
+*.pt
+*.pth
+*.h5
+*.gguf
+
+# Runtime data and temporary uploads
+uploads/
+temp/
+tmp/
+logs/
+*.log
+
+# Test and coverage output
+.coverage
+htmlcov/

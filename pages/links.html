@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="صفحة فحص الروابط في مرصاد.">
+  <title>فحص رابط | مرصاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html#home" aria-label="مرصاد - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+        <a href="../index.html">الرئيسية</a>
+        <a href="messages.html">فحص رسالة</a>
+        <a href="links.html" aria-current="page">فحص رابط</a>
+        <a href="images.html">فحص صورة</a>
+        <a href="audio.html">فحص الصوت</a>
+        <a href="reports.html">التقارير</a>
+        <a href="about.html">عن مرصاد</a>
+      </nav>
+      <a class="header-cta" href="#link-check">افحص رابطاً <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell url-section" id="link-check">
+      <div class="container analyzer-grid reverse-grid">
+        <form class="analyzer-card url-card" id="url-form">
+          <div class="card-heading"><div class="heading-icon">↗</div><div><h3>فحص رابط</h3><p>أدخل العنوان كنص فقط</p></div><span class="local-badge" id="url-source">فحص إرشادي</span></div>
+          <div class="url-input-wrap"><span aria-hidden="true">⌁</span><label class="sr-only" for="url-input">الرابط المراد تحليله</label><input id="url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://example.com/path" dir="ltr"></div>
+          <div class="input-meta"><span>لن نزور الرابط أو نحمّل محتواه.</span><span id="url-count">0 / 2048</span></div>
+          <div class="sample-row"><span>جرّب مثالاً:</span><div id="url-samples" class="sample-buttons" aria-label="أمثلة روابط"></div></div>
+          <button class="button button-primary button-full" id="analyze-url" type="submit"><span>حلّل الرابط</span><span aria-hidden="true">←</span></button>
+          <p class="form-error" id="url-error" role="alert" hidden></p>
+          <div class="result-slot" id="url-result" aria-live="polite"></div>
+        </form>
+        <div class="analyzer-intro url-intro">
+          <span class="eyebrow">٢ — تحليل بنية الرابط</span>
+          <h1>افحص العنوان<br><span>قبل أن تفتحه</span></h1>
+          <p>ننظر إلى خصائص الرابط المكتوبة فقط، مثل استخدام عنوان IP أو وجود أجزاء مضللة أو نطاقات فرعية كثيرة.</p>
+          <div class="safety-callout"><span class="callout-icon">!</span><p><strong>لا تفتح الرابط المشكوك فيه.</strong><br>الفحص هنا لا يتصل بالموقع ولا يتحقق من محتواه أو سمعته.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span></a>
+      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a href="#main-content" class="back-top">العودة للأعلى ↑</a>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 مرصاد — نموذج أولي</span><span>حافظ على خصوصيتك، تحقّق قبل النقر.</span></div>
+  </footer>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/app.js?v=20261202"></script>
+</body>
+</html>

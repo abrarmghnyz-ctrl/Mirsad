@@ -1,0 +1,126 @@
+import os
+from dataclasses import dataclass
+
+
+DEFAULT_TESSERACT_EXECUTABLE = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+DEFAULT_TESSERACT_LANGUAGES = "ara+eng"
+DEFAULT_MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024
+DEFAULT_MAX_IMAGE_PIXELS = 12_000_000
+DEFAULT_MAX_IMAGE_DIMENSION = 6000
+DEFAULT_MAX_AUDIO_UPLOAD_BYTES = 32 * 1024 * 1024
+DEFAULT_MAX_AUDIO_REQUEST_BODY_BYTES = 34 * 1024 * 1024
+DEFAULT_MAX_AUDIO_DURATION_SECONDS = 180.0
+DEFAULT_MAX_AUDIO_DECODED_SAMPLES_PER_CHANNEL = 8_640_000
+DEFAULT_MAX_AUDIO_RIFF_CHUNK_COUNT = 64
+DEFAULT_MAX_AUDIO_PACKET_COUNT = 75_000
+DEFAULT_MAX_AUDIO_METADATA_CHUNK_BYTES = 256 * 1024
+DEFAULT_MAX_AUDIO_TOTAL_METADATA_BYTES = 1024 * 1024
+DEFAULT_ALLOWED_AUDIO_SAMPLE_RATES = frozenset(
+    {8000, 16000, 22050, 24000, 32000, 44100, 48000}
+)
+DEFAULT_ALLOWED_AUDIO_CHANNEL_COUNTS = frozenset({1, 2})
+DEFAULT_ALLOWED_AUDIO_CHANNEL_LAYOUTS = frozenset({"mono", "stereo"})
+
+
+@dataclass(frozen=True)
+class BackendSettings:
+    tesseract_executable: str
+    tesseract_languages: str
+    max_image_upload_bytes: int
+    max_image_pixels: int
+    max_image_dimension: int
+    max_audio_upload_bytes: int
+    max_audio_request_body_bytes: int
+    max_audio_duration_seconds: float
+    max_audio_decoded_samples_per_channel: int
+    max_audio_riff_chunk_count: int
+    max_audio_packet_count: int
+    max_audio_metadata_chunk_bytes: int
+    max_audio_total_metadata_bytes: int
+    allowed_audio_sample_rates: frozenset[int]
+    allowed_audio_channel_counts: frozenset[int]
+    allowed_audio_channel_layouts: frozenset[str]
+    audio_model_path: str | None
+
+
+def get_backend_settings() -> BackendSettings:
+    return BackendSettings(
+        tesseract_executable=os.environ.get(
+            "MIRSAD_TESSERACT_EXECUTABLE",
+            DEFAULT_TESSERACT_EXECUTABLE,
+        ),
+        tesseract_languages=os.environ.get(
+            "MIRSAD_TESSERACT_LANGUAGES",
+            DEFAULT_TESSERACT_LANGUAGES,
+        ),
+        max_image_upload_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_IMAGE_UPLOAD_BYTES",
+                str(DEFAULT_MAX_IMAGE_UPLOAD_BYTES),
+            )
+        ),
+        max_image_pixels=int(
+            os.environ.get(
+                "MIRSAD_MAX_IMAGE_PIXELS",
+                str(DEFAULT_MAX_IMAGE_PIXELS),
+            )
+        ),
+        max_image_dimension=int(
+            os.environ.get(
+                "MIRSAD_MAX_IMAGE_DIMENSION",
+                str(DEFAULT_MAX_IMAGE_DIMENSION),
+            )
+        ),
+        max_audio_upload_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_UPLOAD_BYTES",
+                str(DEFAULT_MAX_AUDIO_UPLOAD_BYTES),
+            )
+        ),
+        max_audio_request_body_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_REQUEST_BODY_BYTES",
+                str(DEFAULT_MAX_AUDIO_REQUEST_BODY_BYTES),
+            )
+        ),
+        max_audio_duration_seconds=float(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_DURATION_SECONDS",
+                str(DEFAULT_MAX_AUDIO_DURATION_SECONDS),
+            )
+        ),
+        max_audio_decoded_samples_per_channel=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_DECODED_SAMPLES_PER_CHANNEL",
+                str(DEFAULT_MAX_AUDIO_DECODED_SAMPLES_PER_CHANNEL),
+            )
+        ),
+        max_audio_riff_chunk_count=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_RIFF_CHUNK_COUNT",
+                str(DEFAULT_MAX_AUDIO_RIFF_CHUNK_COUNT),
+            )
+        ),
+        max_audio_packet_count=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_PACKET_COUNT",
+                str(DEFAULT_MAX_AUDIO_PACKET_COUNT),
+            )
+        ),
+        max_audio_metadata_chunk_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_METADATA_CHUNK_BYTES",
+                str(DEFAULT_MAX_AUDIO_METADATA_CHUNK_BYTES),
+            )
+        ),
+        max_audio_total_metadata_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_AUDIO_TOTAL_METADATA_BYTES",
+                str(DEFAULT_MAX_AUDIO_TOTAL_METADATA_BYTES),
+            )
+        ),
+        allowed_audio_sample_rates=DEFAULT_ALLOWED_AUDIO_SAMPLE_RATES,
+        allowed_audio_channel_counts=DEFAULT_ALLOWED_AUDIO_CHANNEL_COUNTS,
+        allowed_audio_channel_layouts=DEFAULT_ALLOWED_AUDIO_CHANNEL_LAYOUTS,
+        audio_model_path=os.environ.get("MIRSAD_AUDIO_MODEL_PATH"),
+    )
