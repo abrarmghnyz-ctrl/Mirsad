@@ -706,7 +706,9 @@ test("links page submits to the URL endpoint without exposing implementation det
   [
     "pages/messages.html",
     "pages/links.html",
-    "pages/media.html",
+    "pages/images.html",
+    "pages/audio.html",
+    "pages/video.html",
     "pages/reports.html",
     "pages/about.html"
   ].forEach(function (href) {

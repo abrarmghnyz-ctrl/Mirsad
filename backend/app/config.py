@@ -20,6 +20,21 @@ DEFAULT_ALLOWED_AUDIO_SAMPLE_RATES = frozenset(
 )
 DEFAULT_ALLOWED_AUDIO_CHANNEL_COUNTS = frozenset({1, 2})
 DEFAULT_ALLOWED_AUDIO_CHANNEL_LAYOUTS = frozenset({"mono", "stereo"})
+DEFAULT_MAX_VIDEO_UPLOAD_BYTES = 100 * 1024 * 1024
+DEFAULT_MAX_VIDEO_REQUEST_BODY_BYTES = 105 * 1024 * 1024
+DEFAULT_MAX_VIDEO_DURATION_SECONDS = 300.0
+DEFAULT_MAX_VIDEO_FRAME_COUNT = 50
+DEFAULT_MAX_VIDEO_DIMENSION = 3840
+DEFAULT_MAX_VIDEO_PIXELS = 8_000_000
+DEFAULT_ALLOWED_VIDEO_CONTAINERS = frozenset(
+    {"mov", "mp4", "m4v", "3gp", "3g2", "mj2", "matroska", "webm", "avi", "flv"}
+)
+DEFAULT_ALLOWED_VIDEO_CODECS = frozenset(
+    {"h264", "hevc", "vp8", "vp9", "av1", "mpeg4", "msmpeg4", "theora"}
+)
+DEFAULT_ALLOWED_VIDEO_AUDIO_CODECS = frozenset(
+    {"aac", "mp3", "opus", "vorbis", "flac", "pcm_s16le", "pcm_s24le", "alac"}
+)
 
 
 @dataclass(frozen=True)
@@ -41,6 +56,15 @@ class BackendSettings:
     allowed_audio_channel_counts: frozenset[int]
     allowed_audio_channel_layouts: frozenset[str]
     audio_model_path: str | None
+    max_video_upload_bytes: int
+    max_video_request_body_bytes: int
+    max_video_duration_seconds: float
+    max_video_frame_count: int
+    max_video_dimension: int
+    max_video_pixels: int
+    allowed_video_containers: frozenset[str]
+    allowed_video_codecs: frozenset[str]
+    allowed_video_audio_codecs: frozenset[str]
 
 
 def get_backend_settings() -> BackendSettings:
@@ -123,4 +147,43 @@ def get_backend_settings() -> BackendSettings:
         allowed_audio_channel_counts=DEFAULT_ALLOWED_AUDIO_CHANNEL_COUNTS,
         allowed_audio_channel_layouts=DEFAULT_ALLOWED_AUDIO_CHANNEL_LAYOUTS,
         audio_model_path=os.environ.get("MIRSAD_AUDIO_MODEL_PATH"),
+        max_video_upload_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_VIDEO_UPLOAD_BYTES",
+                str(DEFAULT_MAX_VIDEO_UPLOAD_BYTES),
+            )
+        ),
+        max_video_request_body_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_VIDEO_REQUEST_BODY_BYTES",
+                str(DEFAULT_MAX_VIDEO_REQUEST_BODY_BYTES),
+            )
+        ),
+        max_video_duration_seconds=float(
+            os.environ.get(
+                "MIRSAD_MAX_VIDEO_DURATION_SECONDS",
+                str(DEFAULT_MAX_VIDEO_DURATION_SECONDS),
+            )
+        ),
+        max_video_frame_count=int(
+            os.environ.get(
+                "MIRSAD_MAX_VIDEO_FRAME_COUNT",
+                str(DEFAULT_MAX_VIDEO_FRAME_COUNT),
+            )
+        ),
+        max_video_dimension=int(
+            os.environ.get(
+                "MIRSAD_MAX_VIDEO_DIMENSION",
+                str(DEFAULT_MAX_VIDEO_DIMENSION),
+            )
+        ),
+        max_video_pixels=int(
+            os.environ.get(
+                "MIRSAD_MAX_VIDEO_PIXELS",
+                str(DEFAULT_MAX_VIDEO_PIXELS),
+            )
+        ),
+        allowed_video_containers=DEFAULT_ALLOWED_VIDEO_CONTAINERS,
+        allowed_video_codecs=DEFAULT_ALLOWED_VIDEO_CODECS,
+        allowed_video_audio_codecs=DEFAULT_ALLOWED_VIDEO_AUDIO_CODECS,
     )

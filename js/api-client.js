@@ -331,6 +331,180 @@
         }
 
         return result;
+      },
+      analyzeVideo: async function (file, filename) {
+        if (!file) {
+          throw new ApiClientError("invalid_request", "No video file was provided.");
+        }
+
+        const submittedFilename = typeof filename === "string" ? filename.trim() : "";
+        if (!submittedFilename
+          || submittedFilename.length > 255
+          || /[\/\\\u0000-\u001f\u007f-\u009f]/.test(submittedFilename)) {
+          throw new ApiClientError("invalid_filename", "A valid video filename is required.");
+        }
+
+        const extensionStart = submittedFilename.lastIndexOf(".");
+        if (extensionStart === 0 || (extensionStart > 0 && !submittedFilename.slice(0, extensionStart).trim())) {
+          throw new ApiClientError("invalid_filename", "A valid video filename is required.");
+        }
+        const extension = extensionStart > 0
+          ? submittedFilename.slice(extensionStart).toLowerCase()
+          : "";
+        if (![".mp4", ".m4v", ".mov", ".3gp", ".3g2", ".mkv", ".webm", ".avi", ".flv"]
+          .includes(extension)) {
+          throw new ApiClientError("unsupported_extension", "The video filename extension is not supported.");
+        }
+
+        const formData = new FormData();
+        formData.append("file", file, submittedFilename);
+
+        let response;
+        try {
+          response = await fetchImpl(baseUrl + "/api/v1/analyze/media/video", {
+            method: "POST",
+            body: formData
+          });
+        } catch (_error) {
+          throw new ApiClientError("network_error", "Unable to reach the Mirsad API.");
+        }
+
+        if (!response || !response.ok) {
+          const status = response && Number.isInteger(response.status)
+            ? response.status
+            : undefined;
+          throw new ApiClientError(
+            "http_error",
+            status === undefined
+              ? "The Mirsad API returned an unsuccessful response."
+              : "The Mirsad API returned HTTP " + status + ".",
+            status
+          );
+        }
+
+        let result;
+        try {
+          result = await response.json();
+        } catch (_error) {
+          throw new ApiClientError("invalid_json", "The Mirsad API returned invalid JSON.");
+        }
+
+        const videoFields = [
+          "media_type",
+          "analysis_status",
+          "container_format",
+          "duration_seconds",
+          "width",
+          "height",
+          "frame_rate",
+          "video_codec",
+          "has_audio",
+          "audio_codec",
+          "audio_sample_rate",
+          "audio_channel_count",
+          "audio_channel_layout",
+          "frame_count",
+          "analyzed_frame_count",
+          "frame_results",
+          "audio_result",
+          "overall_risk_level",
+          "overall_risk_score",
+          "evidence",
+          "limitations",
+          "recommendations",
+          "analysis_status_detail"
+        ];
+        const riskLevels = ["low", "medium", "high", "insufficient_data"];
+        const analysisStatuses = ["completed", "insufficient_data"];
+        const ocrStatuses = ["completed", "no_text", "failed"];
+        const audioAnalysisStatuses = ["completed", "no_audio", "unavailable", "failed"];
+        const speechStatuses = [
+          "processed",
+          "silence",
+          "no_speech",
+          "unintelligible",
+          "unsupported_language",
+          "undetermined"
+        ];
+        const noiseStatuses = [
+          "significant_noise",
+          "not_significant",
+          "undetermined"
+        ];
+        if (!hasExactKeys(result, videoFields)
+          || result.media_type !== "video"
+          || !analysisStatuses.includes(result.analysis_status)
+          || typeof result.container_format !== "string"
+          || typeof result.duration_seconds !== "number"
+          || !Number.isFinite(result.duration_seconds)
+          || result.duration_seconds < 0
+          || (result.width !== null && (!Number.isInteger(result.width) || result.width <= 0))
+          || (result.height !== null && (!Number.isInteger(result.height) || result.height <= 0))
+          || (result.frame_rate !== null && (typeof result.frame_rate !== "number" || !Number.isFinite(result.frame_rate) || result.frame_rate <= 0))
+          || (result.video_codec !== null && typeof result.video_codec !== "string")
+          || typeof result.has_audio !== "boolean"
+          || (result.audio_codec !== null && typeof result.audio_codec !== "string")
+          || (result.audio_sample_rate !== null && (!Number.isInteger(result.audio_sample_rate) || result.audio_sample_rate <= 0))
+          || (result.audio_channel_count !== null && (!Number.isInteger(result.audio_channel_count) || result.audio_channel_count <= 0))
+          || (result.audio_channel_layout !== null && typeof result.audio_channel_layout !== "string")
+          || !Number.isInteger(result.frame_count)
+          || result.frame_count < 0
+          || !Number.isInteger(result.analyzed_frame_count)
+          || result.analyzed_frame_count < 0
+          || !Array.isArray(result.frame_results)
+          || (result.audio_result !== null && typeof result.audio_result !== "object")
+          || !riskLevels.includes(result.overall_risk_level)
+          || (result.overall_risk_score !== null && (!Number.isInteger(result.overall_risk_score) || result.overall_risk_score < 0 || result.overall_risk_score > 100))
+          || !Array.isArray(result.evidence)
+          || !Array.isArray(result.limitations)
+          || result.limitations.length === 0
+          || !result.limitations.every(isNonEmptyString)
+          || !Array.isArray(result.recommendations)
+          || result.recommendations.length === 0
+          || !result.recommendations.every(isNonEmptyString)
+          || (result.analysis_status_detail !== null && typeof result.analysis_status_detail !== "string")) {
+          throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+        }
+
+        for (const frame of result.frame_results) {
+          const frameFields = ["index", "timestamp_seconds", "ocr_status", "extracted_text", "text_analysis", "ocr_error"];
+          if (!hasExactKeys(frame, frameFields)
+            || !Number.isInteger(frame.index)
+            || frame.index < 0
+            || typeof frame.timestamp_seconds !== "number"
+            || !Number.isFinite(frame.timestamp_seconds)
+            || frame.timestamp_seconds < 0
+            || !ocrStatuses.includes(frame.ocr_status)
+            || typeof frame.extracted_text !== "string"
+            || (frame.text_analysis !== null && !isAnalysisResponse(frame.text_analysis, "text"))
+            || (frame.ocr_error !== null && typeof frame.ocr_error !== "string")) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        }
+
+        if (result.audio_result !== null) {
+          const audioFields = ["analysis_status", "speech_status", "noise_status", "language_code", "transcript", "error"];
+          if (!hasExactKeys(result.audio_result, audioFields)
+            || !audioAnalysisStatuses.includes(result.audio_result.analysis_status)
+            || (result.audio_result.speech_status !== null && !speechStatuses.includes(result.audio_result.speech_status))
+            || (result.audio_result.noise_status !== null && !noiseStatuses.includes(result.audio_result.noise_status))
+            || (result.audio_result.language_code !== null && (typeof result.audio_result.language_code !== "string" || !/^[a-z]{2,3}$/.test(result.audio_result.language_code)))
+            || (result.audio_result.transcript !== null && (typeof result.audio_result.transcript !== "string" || result.audio_result.transcript.length > 50000))
+            || (result.audio_result.error !== null && typeof result.audio_result.error !== "string")) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        }
+
+        for (const ev of result.evidence) {
+          if (!hasExactKeys(ev, EVIDENCE_FIELDS)
+            || !isNonEmptyString(ev.id)
+            || !isNonEmptyString(ev.title)
+            || !isNonEmptyString(ev.explanation)) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        }
+
+        return result;
       }
     };
   }

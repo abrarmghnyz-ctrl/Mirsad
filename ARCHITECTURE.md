@@ -9,7 +9,7 @@
 - **Backend (`backend/app/main.py`):** تطبيق FastAPI يضم `/health` وواجهتي النص وURL، مع معالجة عامة لأخطاء التحقق والاستثناءات.
 - **نماذج (`backend/app/models/analysis.py`):** `TextAnalysisRequest` و`UrlAnalysisRequest` و`AnalysisResponse`. يقتصر `ContentType` على `text` و`url`؛ لا يوجد نوع أو نموذج وسائط.
 - **الخدمات:** `backend/app/services/text_analysis.py` يحلل نصاً بقواعد محلية، و`url_analysis.py` يفحص بنية نص URL دون فتحه أو الاتصال بمضيفه.
-- **الوسائط:** `pages/media.html` صفحة توضيحية فقط. لا رفع صور أو OCR أو API وسائط، ولا تحليل صوت/فيديو أو كشف deepfake.
+- **الوسائط:** `pages/media.html` صفحة توضيحية فقط. نقطة API `/api/v1/analyze/media/audio` منفذة وتقبل صيغ WAV وMP3 وM4A وAAC وFLAC وOGG وOpus وWMA؛ تفك الصوت وتجري تحققًا تقنيًا وتحليل كلام محليًا (عربي/إنجليزي) باستخدام faster-whisper مع VAD وwordfreq وlingua. لا رفع صور أو OCR أو تحليل فيديو أو كشف deepfake.
 
 في الإعداد الافتراضي، يعمل Backend المحلي على جهاز المستخدم ويستمع على `127.0.0.1:8000`. التطبيق الحالي يستخدم العنوان الافتراضي؛ يتطلب النشر على خادم بعيد تعديل تكوين الواجهة وعنوان API وإعداد CORS، وعندها يتلقى ذلك الخادم نص الرسالة/URL، ومستقبلاً ملف الصورة. إعداد CORS الحالي يسمح فقط بـ`http://127.0.0.1:5500`، ويلزم ضبطه وفق origins بيئة النشر.
 

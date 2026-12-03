@@ -1,9 +1,12 @@
 import logging
+import threading
+from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.api.routes.audio_validation import (
     AudioRequestBodyLimitMiddleware,
@@ -13,9 +16,64 @@ from backend.app.api.routes.health import router as health_router
 from backend.app.api.routes.image_analysis import router as image_analysis_router
 from backend.app.api.routes.text_analysis import router as text_analysis_router
 from backend.app.api.routes.url_analysis import router as url_analysis_router
+from backend.app.api.routes.video_analysis import router as video_analysis_router
+from backend.app.config import get_backend_settings
 
 
 logger = logging.getLogger(__name__)
+
+VIDEO_ANALYSIS_PATH = "/api/v1/analyze/media/video"
+_VIDEO_DECODE_SLOTS = threading.BoundedSemaphore(1)
+
+
+class _VideoRequestTooLarge(Exception):
+    pass
+
+
+class VideoRequestBodyLimitMiddleware:
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] != "http"
+            or scope.get("path") != VIDEO_ANALYSIS_PATH
+            or scope.get("method") != "POST"
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        maximum_bytes = get_backend_settings().max_video_request_body_bytes
+        received_bytes = 0
+        response_started = False
+
+        async def limited_receive() -> Message:
+            nonlocal received_bytes
+            message = await receive()
+            if message["type"] == "http.request":
+                body = message.get("body", b"")
+                received_bytes += len(body)
+                if received_bytes > maximum_bytes:
+                    raise _VideoRequestTooLarge
+            return message
+
+        async def tracked_send(message: Message) -> None:
+            nonlocal response_started
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self.app(scope, limited_receive, tracked_send)
+        except _VideoRequestTooLarge:
+            if response_started:
+                return
+            response = JSONResponse(
+                status_code=413,
+                content={"detail": "Video request body is too large."},
+            )
+            await response(scope, receive, send)
+
 
 fastapi_app = FastAPI(
     title="Mirsad API",
@@ -26,9 +84,11 @@ fastapi_app = FastAPI(
 fastapi_app.include_router(health_router)
 fastapi_app.include_router(audio_validation_router)
 fastapi_app.include_router(image_analysis_router)
+fastapi_app.include_router(video_analysis_router)
 fastapi_app.include_router(text_analysis_router)
 fastapi_app.include_router(url_analysis_router)
 fastapi_app.add_middleware(AudioRequestBodyLimitMiddleware)
+fastapi_app.add_middleware(VideoRequestBodyLimitMiddleware)
 
 
 @fastapi_app.exception_handler(RequestValidationError)

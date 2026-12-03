@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="فحص تجريبي محلي لملفات الفيديو المدعومة في مرصاد.">
+  <title>فحص الفيديو | مرصاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html#home" aria-label="مرصاد - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+        <a href="../index.html">الرئيسية</a>
+        <a href="messages.html">فحص رسالة</a>
+        <a href="links.html">فحص رابط</a>
+        <a href="images.html">فحص صورة</a>
+        <a href="audio.html">فحص الصوت</a>
+        <a href="video.html" aria-current="page">فحص الفيديو</a>
+        <a href="reports.html">التقارير</a>
+        <a href="about.html">عن مرصاد</a>
+      </nav>
+      <a class="header-cta" href="#video-check">فحص الفيديو <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell analyzer-section" id="video-check">
+      <div class="container analyzer-grid">
+        <div class="analyzer-intro">
+          <span class="eyebrow">ميزة تجريبية — تحليل وسائط</span>
+          <h1>فحص الفيديو</h1>
+          <p>يفحص مرصاد الصيغ الفيديو المدعومة، يستخرج إطارات تمثيلية ويحللها، ويحلل المسار الصوتي عند توفره. قد تكون نتائج التحليل غير حاسمة.</p>
+          <ul class="check-list">
+            <li><span>✓</span> فحص تقني لمحتوى الملف وليس امتداده فقط</li>
+            <li><span>✓</span> استخراج وتحليل إطارات تمثيلية من الفيديو</li>
+            <li><span>✓</span> تحليل المسار الصوتي عند توفره (كلام، ضوضاء، لغة)</li>
+            <li><span>✓</span> تحليل محلي دون إرسال الفيديو إلى خدمة خارجية</li>
+            <li><span>✓</span> لا يتضمن تحديد المتحدث أو كشف التزييف العميق</li>
+          </ul>
+          <div class="safety-callout audio-caution">
+            <span class="callout-icon" aria-hidden="true">!</span>
+            <p><strong>ميزة تجريبية:</strong><br>التحقق الفني لا يثبت أن الفيديو آمن أو أصلي أو خالٍ من التلاعب. تحليل الإطارات والصوت أولي وقد لا يكون حاسماً. لا يتم فحص الفيديو بالكامل، بل عينة من الإطارات فقط.</p>
+          </div>
+        </div>
+
+        <form class="analyzer-card" id="video-form" novalidate>
+          <div class="card-heading">
+            <div class="heading-icon" aria-hidden="true">▶</div>
+            <div><h2>فحص الفيديو</h2><p>تحقق من الملف واعرض نتيجة التحليل المحلي</p></div>
+            <span class="local-badge">تجريبي</span>
+          </div>
+          <div class="video-file-control">
+            <label class="image-upload-label" for="video-input">ملف الفيديو</label>
+            <div class="video-file-picker">
+              <input
+                id="video-input"
+                name="file"
+                type="file"
+                accept=".mp4,.m4v,.mov,.3gp,.3g2,.mkv,.webm,.avi,.flv"
+                aria-describedby="video-file-help video-empty-state"
+              >
+              <label class="video-file-button" for="video-input">اختيار فيديو</label>
+              <span class="video-empty-state" id="video-empty-state">لم يتم اختيار الفيديو</span>
+            </div>
+          </div>
+          <div class="video-filename-control">
+            <label for="video-filename">اسم الملف المرفق</label>
+            <input id="video-filename" class="video-filename-input" type="text" maxlength="255" autocomplete="off" aria-describedby="video-filename-help">
+          </div>
+          <p class="input-meta" id="video-filename-help">يمكنك تعديل الاسم أو مسحه. يجب أن يتضمن امتداداً مدعوماً، بينما يتحقق الخادم من صيغة المحتوى الفعلية.</p>
+          <p class="input-meta" id="video-file-help">الصيغ المدعومة حالياً: MP4، M4V، MOV، 3GP، MKV، WebM، AVI، FLV. يعالج الفيديو محلياً ولا يُحفظ. الحد الأقصى 100 ميغابايت، 5 دقائق.</p>
+          <button class="button button-primary button-full" id="validate-video" type="submit">
+            <span>فحص الفيديو</span>
+            <span aria-hidden="true">←</span>
+          </button>
+          <p class="form-error" id="video-error" role="alert" hidden></p>
+          <div class="result-slot" id="video-result" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="../index.html#home">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a href="#main-content" class="back-top">العودة للأعلى ↑</a>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 مرصاد — نموذج أولي</span>
+      <span>حافظ على خصوصيتك، تحقّق قبل النقر.</span>
+    </div>
+  </footer>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/video-page.js"></script>
+</body>
+</html>
