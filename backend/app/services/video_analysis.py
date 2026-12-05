@@ -16,6 +16,12 @@ from backend.app.services.audio_analysis import (
     AudioAnalysisResult,
     analyze_pcm_audio,
 )
+from backend.app.services.audio_content_analysis import analyze_audio_transcript
+from backend.app.services.image_ocr import (
+    ImageOcrError,
+    TesseractUnavailableError,
+    extract_text_from_image,
+)
 from backend.app.services.video_formats import (
     ExtractedAudio,
     ExtractedFrame,
@@ -58,6 +64,7 @@ class VideoAudioAnalysisResult:
     noise_status: str | None
     language_code: str | None
     transcript: str | None
+    content_analysis: dict | None = None
     error: str | None = None
 
 
@@ -198,42 +205,38 @@ def _calculate_frame_risk(evidence_list: list[dict]) -> tuple[str, int]:
     return "low", 10
 
 
-def _calculate_audio_risk(audio_result: VideoAudioAnalysisResult | None) -> tuple[str, int]:
+def _audio_content_risk(audio_result: VideoAudioAnalysisResult | None) -> tuple[str, int]:
+    """Risk from the full audio transcript analyzer.
+
+    Missing or unavailable audio contributes no risk (it is not treated as
+    safe); only a completed content analysis contributes its level and score.
+    """
     if not audio_result or audio_result.analysis_status != "completed":
         return "low", 0
 
-    if audio_result.speech_status == "processed" and audio_result.transcript:
-        text = audio_result.transcript.lower()
+    content = audio_result.content_analysis
+    if not content or content.get("analysis_status") != "completed":
+        return "low", 0
 
-        import re
-        high_risk = 0
-        medium_risk = 0
+    level = content.get("risk_level")
+    score = content.get("risk_score")
+    if level in ("low", "medium", "high") and isinstance(score, int):
+        return level, score
+    return "low", 0
 
-        if re.search(r'\b\d{4,6}\b', text) and ("code" in text or "رمز" in text or "verification" in text or "تحقق" in text):
-            high_risk += 2
-        credential_keywords = ["password", "كلمة مرور", "credential", "معرّف", "secret", "سر"]
-        if any(kw in text for kw in credential_keywords):
-            high_risk += 2
-        bank_keywords = ["bank", "بنك", "account", "حساب", "card", "بطاقة", "transfer", "تحويل"]
-        if any(kw in text for kw in bank_keywords):
-            medium_risk += 1
-        urgency_keywords = ["urgent", "عاجل", "immediate", "فوري", "deadline", "مهلة", "hurry", "سريع"]
-        if any(kw in text for kw in urgency_keywords):
-            medium_risk += 1
-        prize_keywords = ["prize", "جائزة", "won", "فوز", "lottery", "يانصيب", "reward", "مكافأة"]
-        if any(kw in text for kw in prize_keywords):
-            medium_risk += 1
 
-        if high_risk >= 2:
-            return "high", 70
-        if high_risk >= 1:
-            return "high", 60
-        if medium_risk >= 2:
-            return "medium", 40
-        if medium_risk >= 1:
-            return "medium", 30
-
-    return "low", 5
+def _dedupe_evidence(*evidence_lists: list[dict] | None) -> list[dict]:
+    """Merge evidence from frames, text, and speech without duplicate ids."""
+    seen: set[str] = set()
+    merged: list[dict] = []
+    for evidence_list in evidence_lists:
+        for item in evidence_list or []:
+            evidence_id = item.get("id") if isinstance(item, dict) else None
+            if not evidence_id or evidence_id in seen:
+                continue
+            seen.add(evidence_id)
+            merged.append(item)
+    return merged
 
 
 def _combine_risks(frame_risk: tuple[str, int], audio_risk: tuple[str, int]) -> tuple[str, int | None]:
@@ -293,60 +296,22 @@ def analyze_video(
     video_stream = processable.video_stream.video_stream if processable.video_stream else None
     audio_stream = processable.video_stream.audio_stream if processable.video_stream else None
 
-    frame_results = []
-    all_frame_evidence = []
+    return _analyze_video_processable(processable, video_stream, audio_stream, settings)
+
+
+def _analyze_video_processable(
+    processable: ProcessableVideo,
+    video_stream: object | None,
+    audio_stream: object | None,
+    settings: object,
+) -> VideoAnalysisResult:
+    frame_results: list[FrameAnalysisResult] = []
+    frame_visual_evidence: list[dict] = []
+    frame_text_evidence: list[dict] = []
 
     for frame in processable.extracted_frames:
         try:
             image = decode_and_validate_image(frame.image_bytes)
-            try:
-                extracted_text = ""
-                try:
-                    from backend.app.services.image_ocr import extract_text_from_image
-                    extracted_text = extract_text_from_image(image)
-                except Exception:
-                    extracted_text = ""
-
-                if not extracted_text or not extracted_text.strip():
-                    frame_result = FrameAnalysisResult(
-                        index=frame.index,
-                        timestamp_seconds=frame.timestamp_seconds,
-                        ocr_status="no_text",
-                        extracted_text=extracted_text,
-                        text_analysis=None,
-                    )
-                elif utf16_code_unit_length(extracted_text) > MAX_TEXT_LENGTH:
-                    frame_result = FrameAnalysisResult(
-                        index=frame.index,
-                        timestamp_seconds=frame.timestamp_seconds,
-                        ocr_status="completed",
-                        extracted_text=extracted_text,
-                        text_analysis=None,
-                    )
-                else:
-                    text_analysis = analyze_text(extracted_text)
-                    frame_result = FrameAnalysisResult(
-                        index=frame.index,
-                        timestamp_seconds=frame.timestamp_seconds,
-                        ocr_status="completed",
-                        extracted_text=extracted_text,
-                        text_analysis=text_analysis,
-                    )
-            except Exception as exc:
-                frame_result = FrameAnalysisResult(
-                    index=frame.index,
-                    timestamp_seconds=frame.timestamp_seconds,
-                    ocr_status="failed",
-                    extracted_text="",
-                    text_analysis=None,
-                    ocr_error="OCR processing failed.",
-                )
-            finally:
-                image.close()
-
-            frame_results.append(frame_result)
-            all_frame_evidence.extend(_analyze_frame_for_indicators(frame_result))
-
         except Exception:
             frame_results.append(FrameAnalysisResult(
                 index=frame.index,
@@ -354,8 +319,79 @@ def analyze_video(
                 ocr_status="failed",
                 extracted_text="",
                 text_analysis=None,
-                ocr_error="Frame validation failed.",
+                ocr_error="فشل معالجة الإطار.",
             ))
+            continue
+
+        try:
+            extracted_text = ""
+            ocr_status: FrameOcrStatus = "no_text"
+            ocr_error: str | None = None
+            try:
+                extracted_text = extract_text_from_image(image)
+            except TesseractUnavailableError:
+                ocr_status = "unavailable"
+                ocr_error = "أداة استخراج النصوص (Tesseract) غير متاحة."
+                extracted_text = ""
+            except ImageOcrError:
+                ocr_status = "failed"
+                ocr_error = "فشل استخراج النص من هذا الإطار."
+                extracted_text = ""
+            except Exception:
+                ocr_status = "failed"
+                ocr_error = "فشل استخراج النص من هذا الإطار."
+                extracted_text = ""
+
+            if not extracted_text or not extracted_text.strip():
+                frame_result = FrameAnalysisResult(
+                    index=frame.index,
+                    timestamp_seconds=frame.timestamp_seconds,
+                    ocr_status=ocr_status,
+                    extracted_text=extracted_text,
+                    text_analysis=None,
+                    ocr_error=ocr_error,
+                )
+            elif utf16_code_unit_length(extracted_text) > MAX_TEXT_LENGTH:
+                frame_result = FrameAnalysisResult(
+                    index=frame.index,
+                    timestamp_seconds=frame.timestamp_seconds,
+                    ocr_status="completed",
+                    extracted_text=extracted_text,
+                    text_analysis=None,
+                    ocr_error=ocr_error,
+                )
+            else:
+                text_analysis = analyze_text(extracted_text)
+                frame_result = FrameAnalysisResult(
+                    index=frame.index,
+                    timestamp_seconds=frame.timestamp_seconds,
+                    ocr_status="completed",
+                    extracted_text=extracted_text,
+                    text_analysis=text_analysis,
+                    ocr_error=ocr_error,
+                )
+        except Exception:
+            frame_result = FrameAnalysisResult(
+                index=frame.index,
+                timestamp_seconds=frame.timestamp_seconds,
+                ocr_status="failed",
+                extracted_text="",
+                text_analysis=None,
+                ocr_error="فشل استخراج النص من هذا الإطار.",
+            )
+        finally:
+            image.close()
+
+        frame_results.append(frame_result)
+        frame_visual_evidence.extend(_analyze_frame_for_indicators(frame_result))
+
+        if frame_result.text_analysis is not None:
+            for item in frame_result.text_analysis.evidence:
+                frame_text_evidence.append({
+                    "id": item.id,
+                    "title": item.title,
+                    "explanation": item.explanation,
+                })
 
     audio_result = None
     if processable.extracted_audio:
@@ -364,12 +400,29 @@ def analyze_video(
                 processable.extracted_audio.pcm_s16le_16khz_mono,
                 settings.audio_model_path,
             )
+            content_analysis_payload: dict | None = None
+            if audio_analysis.transcript:
+                content = analyze_audio_transcript(audio_analysis.transcript)
+                content_analysis_payload = {
+                    "risk_level": content.risk_level,
+                    "risk_score": content.risk_score,
+                    "classification": content.classification,
+                    "evidence": [
+                        {"id": item.id, "title": item.title, "explanation": item.explanation}
+                        for item in content.evidence
+                    ],
+                    "limitations": list(content.limitations),
+                    "recommendations": list(content.recommendations),
+                    "analysis_status": content.analysis_status,
+                    "transcript_used": content.transcript_used,
+                }
             audio_result = VideoAudioAnalysisResult(
                 analysis_status="completed",
                 speech_status=audio_analysis.speech_status,
                 noise_status=audio_analysis.noise_status,
                 language_code=audio_analysis.language_code,
                 transcript=audio_analysis.transcript,
+                content_analysis=content_analysis_payload,
             )
         except AudioAnalysisUnavailableError:
             audio_result = VideoAudioAnalysisResult(
@@ -378,7 +431,8 @@ def analyze_video(
                 noise_status=None,
                 language_code=None,
                 transcript=None,
-                error="Local audio analysis model unavailable.",
+                content_analysis=None,
+                error="نموذج التحليل الصوتي المحلي غير متاح.",
             )
         except Exception:
             audio_result = VideoAudioAnalysisResult(
@@ -387,7 +441,8 @@ def analyze_video(
                 noise_status=None,
                 language_code=None,
                 transcript=None,
-                error="Audio analysis failed.",
+                content_analysis=None,
+                error="فشل تحليل الصوت.",
             )
     else:
         audio_result = VideoAudioAnalysisResult(
@@ -396,10 +451,17 @@ def analyze_video(
             noise_status=None,
             language_code=None,
             transcript=None,
+            content_analysis=None,
         )
 
-    frame_risk = _calculate_frame_risk(all_frame_evidence)
-    audio_risk = _calculate_audio_risk(audio_result)
+    audio_evidence: list[dict] = []
+    if audio_result and audio_result.content_analysis:
+        audio_evidence = list(audio_result.content_analysis.get("evidence", []))
+
+    evidence = _dedupe_evidence(frame_visual_evidence, frame_text_evidence, audio_evidence)
+
+    frame_risk = _calculate_frame_risk(frame_visual_evidence)
+    audio_risk = _audio_content_risk(audio_result)
     overall_risk_level, overall_risk_score = _combine_risks(frame_risk, audio_risk)
 
     limitations = [
@@ -416,6 +478,17 @@ def analyze_video(
         "لا تشارك بيانات حساسة (كلمات مرور، رموز تحقق) بناءً على محتوى فيديو.",
         "تحقق من مصدر الفيديو قبل اتخاذ أي إجراء بناءً عليه.",
     ]
+
+    if audio_result and audio_result.error and audio_result.error not in limitations:
+        limitations.append(audio_result.error)
+
+    if audio_result and audio_result.content_analysis:
+        for limitation in audio_result.content_analysis.get("limitations", []):
+            if limitation and limitation not in limitations:
+                limitations.append(limitation)
+        for recommendation in audio_result.content_analysis.get("recommendations", []):
+            if recommendation and recommendation not in recommendations:
+                recommendations.append(recommendation)
 
     analyzed_frames = sum(1 for f in frame_results if f.ocr_status in ("completed", "no_text"))
     has_meaningful_content = any(f.extracted_text.strip() for f in frame_results) or (
@@ -451,13 +524,11 @@ def analyze_video(
         audio_result=audio_result,
         overall_risk_level=overall_risk_level,
         overall_risk_score=overall_risk_score,
-        evidence=all_frame_evidence,
+        evidence=evidence,
         limitations=limitations,
         recommendations=recommendations,
         analysis_status_detail=analysis_status_detail,
     )
-
-
 def analyze_video_file(
     file_obj: io.IOBase,
     filename: str | None,
@@ -489,169 +560,7 @@ def analyze_video_file(
     video_stream = processable.video_stream.video_stream if processable.video_stream else None
     audio_stream = processable.video_stream.audio_stream if processable.video_stream else None
 
-    frame_results = []
-    all_frame_evidence = []
-
-    for frame in processable.extracted_frames:
-        try:
-            image = decode_and_validate_image(frame.image_bytes)
-            try:
-                extracted_text = ""
-                try:
-                    from backend.app.services.image_ocr import extract_text_from_image
-                    extracted_text = extract_text_from_image(image)
-                except Exception:
-                    extracted_text = ""
-
-                if not extracted_text or not extracted_text.strip():
-                    frame_result = FrameAnalysisResult(
-                        index=frame.index,
-                        timestamp_seconds=frame.timestamp_seconds,
-                        ocr_status="no_text",
-                        extracted_text=extracted_text,
-                        text_analysis=None,
-                    )
-                elif utf16_code_unit_length(extracted_text) > MAX_TEXT_LENGTH:
-                    frame_result = FrameAnalysisResult(
-                        index=frame.index,
-                        timestamp_seconds=frame.timestamp_seconds,
-                        ocr_status="completed",
-                        extracted_text=extracted_text,
-                        text_analysis=None,
-                    )
-                else:
-                    text_analysis = analyze_text(extracted_text)
-                    frame_result = FrameAnalysisResult(
-                        index=frame.index,
-                        timestamp_seconds=frame.timestamp_seconds,
-                        ocr_status="completed",
-                        extracted_text=extracted_text,
-                        text_analysis=text_analysis,
-                    )
-            except Exception as exc:
-                frame_result = FrameAnalysisResult(
-                    index=frame.index,
-                    timestamp_seconds=frame.timestamp_seconds,
-                    ocr_status="failed",
-                    extracted_text="",
-                    text_analysis=None,
-                    ocr_error="OCR processing failed.",
-                )
-            finally:
-                image.close()
-
-            frame_results.append(frame_result)
-            all_frame_evidence.extend(_analyze_frame_for_indicators(frame_result))
-
-        except Exception:
-            frame_results.append(FrameAnalysisResult(
-                index=frame.index,
-                timestamp_seconds=frame.timestamp_seconds,
-                ocr_status="failed",
-                extracted_text="",
-                text_analysis=None,
-                ocr_error="Frame validation failed.",
-            ))
-
-    audio_result = None
-    if processable.extracted_audio:
-        try:
-            audio_analysis = analyze_pcm_audio(
-                processable.extracted_audio.pcm_s16le_16khz_mono,
-                settings.audio_model_path,
-            )
-            audio_result = VideoAudioAnalysisResult(
-                analysis_status="completed",
-                speech_status=audio_analysis.speech_status,
-                noise_status=audio_analysis.noise_status,
-                language_code=audio_analysis.language_code,
-                transcript=audio_analysis.transcript,
-            )
-        except AudioAnalysisUnavailableError:
-            audio_result = VideoAudioAnalysisResult(
-                analysis_status="unavailable",
-                speech_status=None,
-                noise_status=None,
-                language_code=None,
-                transcript=None,
-                error="Local audio analysis model unavailable.",
-            )
-        except Exception:
-            audio_result = VideoAudioAnalysisResult(
-                analysis_status="failed",
-                speech_status=None,
-                noise_status=None,
-                language_code=None,
-                transcript=None,
-                error="Audio analysis failed.",
-            )
-    else:
-        audio_result = VideoAudioAnalysisResult(
-            analysis_status="no_audio",
-            speech_status=None,
-            noise_status=None,
-            language_code=None,
-            transcript=None,
-        )
-
-    frame_risk = _calculate_frame_risk(all_frame_evidence)
-    audio_risk = _calculate_audio_risk(audio_result)
-    overall_risk_level, overall_risk_score = _combine_risks(frame_risk, audio_risk)
-
-    limitations = [
-        "تحليل الفيديو تجريبي وقد لا يكتشف كل أنواع المحتوى المشبوه.",
-        "يتم تحليل عدد محدود من الإطارات (حتى 50 إطاراً) ولا يتم فحص الفيديو بالكامل.",
-        "تحليل الصوت يعتمد على نموذج محلي وقد لا يكون دقيقاً مع اللهجات أو الضوضاء العالية.",
-        "النص المستخرج من OCR قد يكون ناقصاً أو خاطئاً اعتماداً على جودة الفيديو.",
-        "لا يتضمن هذا التحليل كشف التزييف العميق (deepfake) أو التحقق من هوية المتحدث.",
-    ]
-
-    recommendations = [
-        "راجع النتائج بعناية ولا تعتمد عليها وحدها لاتخاذ قرارات حاسمة.",
-        "إذا ظهر محتوى مشبوه، تواصل مع الجهة المعنية عبر قنواتها الرسمية.",
-        "لا تشارك بيانات حساسة (كلمات مرور، رموز تحقق) بناءً على محتوى فيديو.",
-        "تحقق من مصدر الفيديو قبل اتخاذ أي إجراء بناءً عليه.",
-    ]
-
-    analyzed_frames = sum(1 for f in frame_results if f.ocr_status in ("completed", "no_text"))
-    has_meaningful_content = any(f.extracted_text.strip() for f in frame_results) or (
-        audio_result and audio_result.transcript
-    )
-
-    if not has_meaningful_content:
-        analysis_status = "insufficient_data"
-        overall_risk_level = "insufficient_data"
-        overall_risk_score = None
-        analysis_status_detail = "No meaningful text or speech content could be extracted from the video."
-    else:
-        analysis_status = "completed"
-        analysis_status_detail = None
-
-    return VideoAnalysisResult(
-        media_type="video",
-        analysis_status=analysis_status,
-        container_format=processable.container_format,
-        duration_seconds=processable.duration_seconds,
-        width=video_stream.width if video_stream else None,
-        height=video_stream.height if video_stream else None,
-        frame_rate=video_stream.frame_rate if video_stream else None,
-        video_codec=video_stream.codec if video_stream else None,
-        has_audio=processable.extracted_audio is not None,
-        audio_codec=audio_stream.codec if audio_stream else None,
-        audio_sample_rate=audio_stream.sample_rate if audio_stream else None,
-        audio_channel_count=audio_stream.channel_count if audio_stream else None,
-        audio_channel_layout=audio_stream.channel_layout if audio_stream else None,
-        frame_count=video_stream.frame_count if video_stream else 0,
-        analyzed_frame_count=analyzed_frames,
-        frame_results=tuple(frame_results),
-        audio_result=audio_result,
-        overall_risk_level=overall_risk_level,
-        overall_risk_score=overall_risk_score,
-        evidence=all_frame_evidence,
-        limitations=limitations,
-        recommendations=recommendations,
-        analysis_status_detail=analysis_status_detail,
-    )
+    return _analyze_video_processable(processable, video_stream, audio_stream, settings)
 
 
 SUPPORTED_VIDEO_EXTENSIONS = frozenset(

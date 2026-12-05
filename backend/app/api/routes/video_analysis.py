@@ -29,6 +29,10 @@ def _map_video_error(error: VideoAnalysisError) -> HTTPException:
     chain = tuple(_exception_chain(error))
 
     if any(isinstance(item, VideoLimitExceededError) for item in chain):
+        # Check the entire chain for duration-related messages
+        chain_messages = " ".join(str(item) for item in chain).lower()
+        if "duration" in chain_messages:
+            return HTTPException(status_code=413, detail="Video duration exceeds the maximum allowed duration.")
         return HTTPException(status_code=413, detail="Video upload is too large.")
     if any(isinstance(item, UnsupportedVideoError) for item in chain):
         return HTTPException(status_code=415, detail="Video format is not supported.")
@@ -100,6 +104,7 @@ async def post_video_analysis(file: UploadFile = File(...)) -> VideoAnalysisResp
             "noise_status": result.audio_result.noise_status,
             "language_code": result.audio_result.language_code,
             "transcript": result.audio_result.transcript,
+            "content_analysis": result.audio_result.content_analysis,
             "error": result.audio_result.error,
         }
 

@@ -4,7 +4,7 @@ import threading
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -12,11 +12,13 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.config import BackendSettings, get_backend_settings
+from backend.app.models.analysis import EvidenceItem
 from backend.app.services.audio_analysis import (
     AudioAnalysisUnavailableError,
     CompletedAudioAnalysis,
     analyze_audio_file,
 )
+from backend.app.services.audio_content_analysis import AudioContentAnalysisResult, _INSUFFICIENT_RECOMMENDATION
 from backend.app.services.audio_validation import (
     AudioConfigurationError,
     AudioDecodeError,
@@ -83,11 +85,31 @@ class AudioRequestBodyLimitMiddleware:
             await response(scope, receive, send)
 
 
-class AudioValidationResponse(BaseModel):
-    feature: Literal["experimental_audio_input_validation"] = (
-        "experimental_audio_input_validation"
+class AudioContentAnalysisResponse(BaseModel):
+    risk_level: Literal["low", "medium", "high", "insufficient_data"]
+    risk_score: int | None = Field(
+        default=None,
+        ge=0,
+        le=100,
+        description="مؤشر خطر إرشادي (0-100)، ليس نسبة احتمال.",
     )
-    status: Literal["validated"] = "validated"
+    classification: Literal[
+        "no_strong_indicators", "potentially_suspicious", "insufficient_data"
+    ]
+    evidence: list[EvidenceItem]
+    limitations: list[str]
+    recommendations: list[str]
+    analysis_status: Literal["completed", "insufficient_data"]
+    transcript_used: str
+
+
+class AudioAuthenticityResponse(BaseModel):
+    status: Literal["unavailable", "inconclusive"]
+    detail: str
+    limitations: list[str]
+
+
+class AudioTechnicalValidationResponse(BaseModel):
     format: str
     codec: str
     sample_rate_hz: int
@@ -114,7 +136,15 @@ class AudioValidationResponse(BaseModel):
     transcript: str | None
 
 
-router = APIRouter(prefix="/api/v1/analyze/media", tags=["experimental audio"])
+class AudioValidationResponse(BaseModel):
+    feature: Literal["audio_security_analysis"] = "audio_security_analysis"
+    status: Literal["completed"] = "completed"
+    technical_validation: AudioTechnicalValidationResponse
+    content_analysis: AudioContentAnalysisResponse
+    authenticity: AudioAuthenticityResponse
+
+
+router = APIRouter(prefix="/api/v1/analyze/media", tags=["audio security"])
 
 
 def _audio_validation_policy(settings: BackendSettings) -> AudioValidationPolicy:
@@ -163,11 +193,10 @@ def _map_validation_error(error: Exception) -> HTTPException:
 @router.post(
     "/audio",
     response_model=AudioValidationResponse,
-    summary="Experimental audio validation and local speech analysis",
+    summary="Audio security analysis: technical validation, content risk, authenticity",
     description=(
-        "Validates explicitly allowlisted audio containers and performs local "
-        "speech and recording-quality assessment. It does not perform deepfake "
-        "detection."
+        "Validates audio format, analyzes spoken content for security risk indicators, "
+        "and reports on audio authenticity (deepfake detection is not available)."
     ),
 )
 async def post_audio_validation(request: Request) -> AudioValidationResponse:
@@ -226,10 +255,10 @@ async def post_audio_validation(request: Request) -> AudioValidationResponse:
         finally:
             _AUDIO_DECODE_SLOTS.release()
 
-        return AudioValidationResponse(
-            sample_rate_hz=result.sample_rate,
+        technical = AudioTechnicalValidationResponse(
             format=result.audio_format,
             codec=result.codec,
+            sample_rate_hz=result.sample_rate,
             channel_count=result.channel_count,
             channel_layout=result.channel_layout,
             duration_seconds=result.duration_seconds,
@@ -240,6 +269,44 @@ async def post_audio_validation(request: Request) -> AudioValidationResponse:
             noise_status=result.noise_status,
             language_code=result.language_code,
             transcript=result.transcript,
+        )
+
+        if result.content_analysis:
+            content = AudioContentAnalysisResponse(
+                risk_level=result.content_analysis.risk_level,
+                risk_score=result.content_analysis.risk_score,
+                classification=result.content_analysis.classification,
+                evidence=result.content_analysis.evidence,
+                limitations=result.content_analysis.limitations,
+                recommendations=result.content_analysis.recommendations,
+                analysis_status=result.content_analysis.analysis_status,
+                transcript_used=result.content_analysis.transcript_used,
+            )
+        else:
+            content = AudioContentAnalysisResponse(
+                risk_level="insufficient_data",
+                risk_score=None,
+                classification="insufficient_data",
+                evidence=[],
+                limitations=["لا يوجد نص منقول لتحليله."],
+                recommendations=[_INSUFFICIENT_RECOMMENDATION],
+                analysis_status="insufficient_data",
+                transcript_used="",
+            )
+
+        authenticity = AudioAuthenticityResponse(
+            status="unavailable",
+            detail="كشف التزييف العميق للصوت غير متاح في هذه النسخة.",
+            limitations=[
+                "لا يتم إجراء تحليل لأصالة التسجيل أو كشف التوليد بالذكاء الاصطناعي.",
+                "قد يكون التسجيل حقيقياً أو معدلاً؛ هذا التحليل لا يثبت أي منهما.",
+            ],
+        )
+
+        return AudioValidationResponse(
+            technical_validation=technical,
+            content_analysis=content,
+            authenticity=authenticity,
         )
     finally:
         if form is not None:

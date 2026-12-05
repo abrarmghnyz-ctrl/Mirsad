@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="فحص الملفات النصية والصور في مرصاد.">
+  <title>فحص ملف | مرصاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html#home" aria-label="مرصاد - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+        <a href="../index.html">الرئيسية</a>
+        <a href="about.html">عن مرصاد</a>
+        <a href="links.html">فحص الرابط</a>
+        <a href="messages.html">فحص الرسالة</a>
+        <a href="files.html" aria-current="page">فحص الملف</a>
+        <a href="images.html">فحص الصورة</a>
+        <a href="audio.html">فحص الصوت</a>
+        <a href="video.html">فحص الفيديو</a>
+      </nav>
+      <a class="header-cta" href="#file-check">افحص ملف <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell analyzer-section" id="file-check">
+      <div class="container analyzer-grid">
+        <div class="analyzer-intro">
+          <span class="eyebrow">فحص ملف</span>
+          <h1>هل يحتوي الملف على <span>محتوى يستحق التحقق؟</span></h1>
+          <p>ارفع ملفاً نصياً أو صورة لفحص محتواه باستخدام القواعد المحلية. لا يُفتح الملف عن بُعد ولا يُرسل إلى خدمة خارجية.</p>
+          <ul class="check-list">
+            <li><span>✓</span> قراءة محتوى الملفات النصية وفحصه بحثاً عن مؤشرات الاحتيال</li>
+            <li><span>✓</span> استخراج النص من الصور باستخدام التقاط الضوئي للحروف (OCR)</li>
+            <li><span>✓</span> رفض الصيغ غير المدعومة والملفات التي تتجاوز الحد الأقصى للحجم</li>
+            <li><span>✓</span> النتيجة توعوية ولا تثبت سلامة الملف أو الاحتيال</li>
+          </ul>
+          <div class="safety-callout file-caution">
+            <span class="callout-icon" aria-hidden="true">!</span>
+            <p><strong>فحص إرشادي:</strong><br>يعتمد الفحص على علامات نصية محلية، ولا يثبت سلامة الملف أو وقوع احتيال. قد توجد ملفات ضارة لا تكتشفها القواعد.</p>
+          </div>
+        </div>
+
+        <form class="analyzer-card" id="file-form" novalidate>
+          <div class="card-heading">
+            <div class="heading-icon" aria-hidden="true">▧</div>
+            <div><h3>فحص ملف</h3><p>تحقق من الملف هنا</p></div>
+            <span class="local-badge" id="file-source">فحص إرشادي</span>
+          </div>
+          <div class="image-file-picker">
+            <input
+              id="file-input"
+              name="file"
+              type="file"
+              accept=".txt,.md,.log,.csv,.json,.xml,.html,.htm,.rtf,.ini,.conf,.yaml,.yml,.toml,.png,.jpg,.jpeg,.webp,.bmp,.tiff,.tif,.gif,.avif"
+              dir="ltr"
+              aria-describedby="file-file-help file-empty-state"
+            >
+            <label class="image-file-button" for="file-input">اختيار ملف</label>
+            <span class="file-empty-state" id="file-empty-state">لا يوجد ملف مختار</span>
+          </div>
+          <div class="image-display-name">
+            <label for="file-display-name">اسم العرض للملف</label>
+            <input
+              class="image-file-name"
+              id="file-display-name"
+              name="file-display-name"
+              type="text"
+              maxlength="255"
+              dir="ltr"
+              autocomplete="off"
+              placeholder="لا يوجد ملف مختار"
+            >
+          </div>
+           <div class="input-meta">
+            <span>الصيغ المدعومة: TXT، MD، CSV، JSON، XML، HTML، PNG، JPG، WebP، BMP، TIFF، GIF، AVIF. الحد الأقصى للحجم 10 ميغابايت.</span>
+          </div>
+          <button class="button button-primary button-full" id="analyze-file" type="submit">
+            <span>فحص الملف</span>
+            <span aria-hidden="true">←</span>
+          </button>
+          <p class="form-error" id="file-error" role="alert" hidden></p>
+          <div class="result-slot" id="file-result" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="../index.html#home">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+      </a>
+      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a href="#main-content" class="back-top">العودة للأعلى ↑</a>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 مرصاد — نموذج أولي</span>
+      <span>حافظ على خصوصيتك، تحقّق قبل النقر.</span>
+    </div>
+  </footer>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/file-scan.js?v=20261202"></script>
+</body>
+</html>

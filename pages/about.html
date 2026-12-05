@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071522">
-  <meta name="description" content="عن مرصاد، منصة التوعية الرقمية.">
+  <meta name="description" content="عن مرصاد، منصة عربية لتحليل الاحتيال والمحتوى المشبوه في النصوص والروابط والصور والملفات والصوت والفيديو.">
   <title>عن مرصاد | مرصاد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,20 +17,20 @@
     <div class="container header-inner">
       <a class="brand" href="../index.html#home" aria-label="مرصاد - الصفحة الرئيسية">
         <span class="brand-mark" aria-hidden="true">م</span>
-        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+        <span><strong>مِرصاد</strong><small>واعٍ رقمي يبدأ بالتحقق</small></span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
         <span></span><span></span><span></span>
       </button>
       <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
         <a href="../index.html">الرئيسية</a>
-        <a href="messages.html">فحص رسالة</a>
-        <a href="links.html">فحص رابط</a>
-        <a href="images.html">فحص صورة</a>
+        <a href="about.html" aria-current="page">عن مرصاد</a>
+        <a href="links.html">فحص الرابط</a>
+        <a href="messages.html">فحص الرسالة</a>
+        <a href="files.html">فحص الملف</a>
+        <a href="images.html">فحص الصورة</a>
         <a href="audio.html">فحص الصوت</a>
         <a href="video.html">فحص الفيديو</a>
-        <a href="reports.html">التقارير</a>
-        <a href="about.html" aria-current="page">عن مرصاد</a>
       </nav>
       <a class="header-cta" href="../index.html">العودة للرئيسية <span aria-hidden="true">←</span></a>
     </div>
@@ -41,14 +41,14 @@
       <div class="container awareness-panel">
         <div>
           <span class="eyebrow">عن مرصاد</span>
-          <h1>وعيٌ رقمي يبدأ <span>بالتحقق</span></h1>
-          <p>مرصاد نموذج توعوي يساعد على فهم مؤشرات الاحتيال والتصيد في الرسائل والروابط.</p>
-          <p>حالياً، يجري تحليل نصوص الرسائل وعناوين الروابط عبر خادم Python / FastAPI المحلي. عند الفحص، يُرسل نص الرسالة أو عنوان الرابط الذي تقدّمه إلى هذا الخادم للتحليل؛ ولا يُطلب إدخال كلمات مرور أو بيانات دخول. النتائج إرشادية ولا تضمن أن المحتوى آمن أو احتيالي، أو اكتشاف كل حالات الاحتيال.</p>
+          <h1>واعٍ رقمي <span>يبدأ بالتحقق</span></h1>
+          <p>مرصاد منصة عربية لتحليل الاحتيال والمحتوى المشبوه، تساعدك على قراءة مؤشرات الخطر في النصوص والروابط والصور والملفات والصوت والفيديو.</p>
+          <p>عند الفحص، يُرسل نص الرسالة أو عنوان الرابط أو الملف الذي تقدمه إلى خدمة التحليل (Python / FastAPI). في الإعداد الافتراضي الحالي، يعمل الخادم على جهازك. لا نطلب كلمات مرور أو بيانات دخول. النتائج إرشادية ولا تضمن أن المحتوى آمن أو احتيالي، ولا تكتشف كل حالات الاحتيال.</p>
         </div>
         <div class="awareness-items">
           <article><span>01</span><div><h2>تحقق من المصدر</h2><p>استخدم قناة اتصال مستقلة عند التحقق من رسالة أو جهة.</p></div></article>
-          <article><span>02</span><div><h2>احمِ بياناتك</h2><p>لا تشارك كلمات المرور أو رموز التحقق مع أي شخص.</p></div></article>
-          <article><span>03</span><div><h2>النتائج إرشادية</h2><p>المؤشرات لا تثبت وحدها أن المحتوى آمن أو احتيالي.</p></div></article>
+          <article><span>02</span><div><h2>احمِ بياناتك</h2><p>لا تشارك كلمة المرور أو رمز التحقق مع أي شخص.</p></div></article>
+          <article><span>03</span><div><h2>النتائج إرشادية</h2><p>المؤشرات تساعد في المراجعة، وليست إثباتاً قاطعاً.</p></div></article>
         </div>
       </div>
     </section>
@@ -56,11 +56,11 @@
 
   <footer class="site-footer">
     <div class="container footer-main">
-      <a class="brand footer-brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span></a>
-      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a class="brand footer-brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>واعٍ رقمي يبدأ بالتحقق</small></span></a>
+      <p>منصة عربية لتحليل الاحتيال والمحتوى المشبوه — نصوص، روابط، صور، ملفات، صوت، وفيديو.<br>تحليلاتها إرشادية ولا تتضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
       <a href="#main-content" class="back-top">العودة للأعلى ↑</a>
     </div>
-    <div class="container footer-bottom"><span>© 2026 مرصاد — نموذج أولي</span><span>حافظ على خصوصيتك، تحقّق قبل النقر.</span></div>
+    <div class="container footer-bottom"><span>© 2026 مرصاد</span><span>احفظ على خصوصيتك، تحقق قبل النقر.</span></div>
   </footer>
   <script src="../js/navigation.js"></script>
 </body>

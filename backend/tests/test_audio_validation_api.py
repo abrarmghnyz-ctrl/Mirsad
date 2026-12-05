@@ -89,23 +89,32 @@ def test_valid_mono_wav_returns_experimental_validation_metadata():
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-        "feature": "experimental_audio_input_validation",
-        "status": "validated",
-        "format": "WAV",
-        "codec": "pcm_s16le",
-        "sample_rate_hz": 8000,
-        "channel_count": 1,
-        "channel_layout": "mono",
-        "duration_seconds": 8 / 8000,
-        "samples_per_channel": 8,
-        "data_bytes": 16,
-        "file_size_bytes": len(make_wav()),
-        "speech_status": "silence",
-        "noise_status": "undetermined",
-        "language_code": None,
-        "transcript": None,
-    }
+    body = response.json()
+    assert body["feature"] == "audio_security_analysis"
+    assert body["status"] == "completed"
+    assert "technical_validation" in body
+    assert "content_analysis" in body
+    assert "authenticity" in body
+
+    tech = body["technical_validation"]
+    assert tech["format"] == "WAV"
+    assert tech["codec"] == "pcm_s16le"
+    assert tech["sample_rate_hz"] == 8000
+    assert tech["channel_count"] == 1
+    assert tech["channel_layout"] == "mono"
+    assert tech["duration_seconds"] == 8 / 8000
+    assert tech["samples_per_channel"] == 8
+    assert tech["data_bytes"] == 16
+    assert tech["file_size_bytes"] == len(make_wav())
+    assert tech["speech_status"] == "silence"
+    assert tech["noise_status"] == "undetermined"
+    assert tech["language_code"] is None
+    assert tech["transcript"] is None
+
+    content = body["content_analysis"]
+    assert content["analysis_status"] == "insufficient_data"
+    assert content["risk_level"] == "insufficient_data"
+    assert content["risk_score"] is None
 
 
 def test_valid_stereo_wav_returns_canonical_layout():
@@ -115,10 +124,12 @@ def test_valid_stereo_wav_returns_canonical_layout():
     )
 
     assert response.status_code == 200
-    assert response.json()["channel_count"] == 2
-    assert response.json()["channel_layout"] == "stereo"
-    assert response.json()["sample_rate_hz"] == 16000
-    assert response.json()["samples_per_channel"] == 8
+    body = response.json()
+    tech = body["technical_validation"]
+    assert tech["channel_count"] == 2
+    assert tech["channel_layout"] == "stereo"
+    assert tech["sample_rate_hz"] == 16000
+    assert tech["samples_per_channel"] == 8
 
 
 def test_missing_file_returns_stable_bad_request():
@@ -209,7 +220,7 @@ def test_body_limit_accepts_exact_fragmented_request_boundary(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert response.json()["status"] == "validated"
+    assert response.json()["status"] == "completed"
 
 
 @pytest.mark.parametrize("content_length", [None, "1"])
@@ -383,11 +394,12 @@ def test_valid_compressed_audio_upload_returns_200(
 
     assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "validated"
-    assert body["format"] == expected_format
-    assert body["speech_status"] == "no_speech"
-    assert body["noise_status"] == "undetermined"
-    assert body["transcript"] is None
+    assert body["status"] == "completed"
+    tech = body["technical_validation"]
+    assert tech["format"] == expected_format
+    assert tech["speech_status"] == "no_speech"
+    assert tech["noise_status"] == "undetermined"
+    assert tech["transcript"] is None
 
 
 def test_corrupted_mp3_upload_returns_422_without_leaking_details():

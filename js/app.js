@@ -266,12 +266,12 @@
       "risk-label",
       "مستوى المخاطر: " + labels[riskLevel]
     ));
-    if (hasValidRiskScore) {
-      riskSummary.appendChild(createElement(
-        "p",
-        "risk-score",
-        "مؤشر المخاطر: " + result.risk_score + " من 100"
-      ));
+      if (hasValidRiskScore) {
+        riskSummary.appendChild(createElement(
+          "p",
+          "risk-score",
+          "مؤشر المخاطر: " + result.risk_score + " / 100"
+        ));
       riskSummary.appendChild(createElement(
         "p",
         "risk-score-note",

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071522">
-  <meta name="description" content="فحص تجريبي محلي لملفات الصوت المدعومة في مرصاد.">
+  <meta name="description" content="تحليل الصوت المحلي في مرصاد.">
   <title>فحص الصوت | مرصاد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,13 +24,13 @@
       </button>
       <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
         <a href="../index.html">الرئيسية</a>
-        <a href="messages.html">فحص رسالة</a>
-        <a href="links.html">فحص رابط</a>
-        <a href="images.html">فحص صورة</a>
-        <a href="audio.html">فحص الصوت</a>
-        <a href="video.html">فحص الفيديو</a>
-        <a href="reports.html">التقارير</a>
         <a href="about.html">عن مرصاد</a>
+        <a href="links.html">فحص الرابط</a>
+        <a href="messages.html">فحص الرسالة</a>
+        <a href="files.html">فحص الملف</a>
+        <a href="images.html">فحص الصورة</a>
+        <a href="audio.html" aria-current="page">فحص الصوت</a>
+        <a href="video.html">فحص الفيديو</a>
       </nav>
       <a class="header-cta" href="#audio-check">فحص الصوت <span aria-hidden="true">←</span></a>
     </div>
@@ -40,9 +40,9 @@
     <section class="section-shell analyzer-section" id="audio-check">
       <div class="container analyzer-grid">
         <div class="analyzer-intro">
-          <span class="eyebrow">ميزة تجريبية — تحقق تقني</span>
+          <span class="eyebrow">تحليل الصوت</span>
           <h1>فحص الصوت</h1>
-          <p>يفحص مرصاد الصيغ الصوتية المدعومة، ثم يجري تقديراً محلياً تجريبياً للكلام واللغة وجودة التسجيل. قد تكون نتائج التحليل غير حاسمة.</p>
+          <p>يفحص مرصاد الصيغ الصوتية المدعومة، ثم يجري تحليلاً محلياً للكلام واللغة وجودة التسجيل. قد تكون نتائج التحليل غير حاسمة.</p>
           <ul class="check-list">
             <li><span>✓</span> فحص تقني لمحتوى الملف وليس امتداده فقط</li>
             <li><span>✓</span> تحليل الكلام محلياً دون إرسال الصوت إلى خدمة خارجية</li>
@@ -50,18 +50,17 @@
           </ul>
           <div class="safety-callout audio-caution">
             <span class="callout-icon" aria-hidden="true">!</span>
-            <p><strong>ميزة تجريبية:</strong><br>التحقق الفني لا يثبت أن الصوت آمن أو أصلي أو خالٍ من التلاعب. تقديرات الكلام والضوضاء أولية وليست تشخيصاً موثوقاً.</p>
+            <p><strong>فحص إرشادي:</strong><br>التحقق الفني لا يثبت أن الصوت آمن أو أصلي أو خالٍ من التلاعب. تحليل الكلام والضوضاء فحص إرشادي وقد لا يكون حاسماً.</p>
           </div>
         </div>
 
         <form class="analyzer-card" id="audio-form" novalidate>
           <div class="card-heading">
             <div class="heading-icon" aria-hidden="true">♫</div>
-            <div><h2>فحص الصوت</h2><p>تحقق من الملف واعرض نتيجة التحليل المحلي</p></div>
-            <span class="local-badge">تجريبي</span>
+            <div><h2>فحص الصوت</h2><p>تحقق من الصوت هنا</p></div>
+            <span class="local-badge">فحص إرشادي</span>
           </div>
           <div class="audio-file-control">
-            <label class="image-upload-label" for="audio-input">الملف الصوتي</label>
             <div class="audio-file-picker">
               <input
                 id="audio-input"
@@ -74,12 +73,11 @@
               <span class="audio-empty-state" id="audio-empty-state">لم يتم اختيار الصوت</span>
             </div>
           </div>
-          <div class="audio-filename-control">
-            <label for="audio-filename">اسم الملف المرفق</label>
-            <input id="audio-filename" class="audio-filename-input" type="text" maxlength="255" autocomplete="off" aria-describedby="audio-filename-help">
+           <div class="audio-filename-control">
+            <label for="audio-filename">اسم الصوت المرفق</label>
+            <input id="audio-filename" class="audio-filename-input" type="text" maxlength="255" autocomplete="off" aria-describedby="audio-file-help" placeholder="لا يوجد صوت مختار">
           </div>
-          <p class="input-meta" id="audio-filename-help">يمكنك تعديل الاسم أو مسحه. يجب أن يتضمن امتداداً مدعوماً، بينما يتحقق الخادم من صيغة المحتوى الفعلية.</p>
-          <p class="input-meta" id="audio-file-help">الصيغ المدعومة حالياً: WAV وMP3 وM4A وAAC وFLAC وOGG وOpus وWMA. يعالج الصوت محلياً ولا يُحفظ.</p>
+          <p class="input-meta" id="audio-file-help">الصيغ المدعومة : WAV وMP3 وM4A وAAC وFLAC وOGG وOpus وWMA.</p>
           <button class="button button-primary button-full" id="validate-audio" type="submit">
             <span>فحص الصوت</span>
             <span aria-hidden="true">←</span>

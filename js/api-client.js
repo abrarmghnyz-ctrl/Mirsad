@@ -12,7 +12,9 @@
 }(typeof window !== "undefined" ? window : globalThis, function (root) {
   "use strict";
 
-  const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
+  const DEFAULT_API_BASE_URL = (typeof window !== "undefined" && window.location && window.location.hostname)
+    ? "http://" + window.location.hostname + ":8001"
+    : "http://127.0.0.1:8001";
   const RESPONSE_FIELDS = [
     "content_type",
     "risk_level",
@@ -269,64 +271,78 @@
           throw new ApiClientError("invalid_json", "The Mirsad API returned invalid JSON.");
         }
 
-        const audioFields = [
-          "feature",
-          "status",
-          "format",
-          "codec",
-          "sample_rate_hz",
-          "channel_count",
-          "channel_layout",
-          "duration_seconds",
-          "samples_per_channel",
-          "data_bytes",
-          "file_size_bytes",
-          "speech_status",
-          "noise_status",
-          "language_code",
-          "transcript"
-        ];
-        const speechStatuses = [
-          "processed",
-          "silence",
-          "no_speech",
-          "unintelligible",
-          "unsupported_language",
-          "undetermined"
-        ];
-        const noiseStatuses = [
-          "significant_noise",
-          "not_significant",
-          "undetermined"
-        ];
-        if (!hasExactKeys(result, audioFields)
-          || result.feature !== "experimental_audio_input_validation"
-          || result.status !== "validated"
-          || !["WAV", "MP3", "M4A", "AAC", "FLAC", "OGG", "Opus", "WMA"]
-            .includes(result.format)
-          || typeof result.codec !== "string"
-          || !result.codec
-          || ![8000, 16000, 22050, 24000, 32000, 44100, 48000].includes(result.sample_rate_hz)
-          || ![1, 2].includes(result.channel_count)
-          || result.channel_layout !== (result.channel_count === 1 ? "mono" : "stereo")
-          || typeof result.duration_seconds !== "number"
-          || !Number.isFinite(result.duration_seconds)
-          || result.duration_seconds <= 0
-          || !Number.isInteger(result.samples_per_channel)
-          || result.samples_per_channel <= 0
-          || (result.data_bytes !== null
-            && (!Number.isInteger(result.data_bytes) || result.data_bytes <= 0))
-          || (result.file_size_bytes !== null
-            && (!Number.isInteger(result.file_size_bytes) || result.file_size_bytes <= 0))) {
+        const rootFields = ["feature", "status", "technical_validation", "content_analysis", "authenticity"];
+        if (!hasExactKeys(result, rootFields)
+          || result.feature !== "audio_security_analysis"
+          || result.status !== "completed") {
           throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
         }
-        if (!speechStatuses.includes(result.speech_status)
-          || !noiseStatuses.includes(result.noise_status)
-          || (result.language_code !== null
-            && (typeof result.language_code !== "string"
-              || !/^[a-z]{2,3}$/.test(result.language_code)))
-          || (result.transcript !== null
-            && (typeof result.transcript !== "string" || result.transcript.length > 50000))) {
+
+        const tech = result.technical_validation;
+        const techFields = ["format", "codec", "sample_rate_hz", "channel_count", "channel_layout", "duration_seconds", "samples_per_channel", "data_bytes", "file_size_bytes", "speech_status", "noise_status", "language_code", "transcript"];
+        const speechStatuses = ["processed", "silence", "no_speech", "unintelligible", "unsupported_language", "undetermined"];
+        const noiseStatuses = ["significant_noise", "not_significant", "undetermined"];
+        if (!hasExactKeys(tech, techFields)
+          || typeof tech.format !== "string" || !tech.format
+          || typeof tech.codec !== "string" || !tech.codec
+          || !Number.isInteger(tech.sample_rate_hz)
+          || ![8000, 16000, 22050, 24000, 32000, 44100, 48000].includes(tech.sample_rate_hz)
+          || ![1, 2].includes(tech.channel_count)
+          || (tech.channel_layout !== "mono" && tech.channel_layout !== "stereo")
+          || tech.channel_layout !== (tech.channel_count === 1 ? "mono" : "stereo")
+          || typeof tech.duration_seconds !== "number"
+          || !Number.isFinite(tech.duration_seconds)
+          || tech.duration_seconds <= 0
+          || !Number.isInteger(tech.samples_per_channel)
+          || tech.samples_per_channel <= 0
+          || (tech.data_bytes !== null && (!Number.isInteger(tech.data_bytes) || tech.data_bytes <= 0))
+          || (tech.file_size_bytes !== null && (!Number.isInteger(tech.file_size_bytes) || tech.file_size_bytes <= 0))
+          || !speechStatuses.includes(tech.speech_status)
+          || !noiseStatuses.includes(tech.noise_status)
+          || (tech.language_code !== null && (typeof tech.language_code !== "string" || !/^[a-z]{2,3}$/.test(tech.language_code)))
+          || (tech.transcript !== null && (typeof tech.transcript !== "string" || tech.transcript.length > 50000))) {
+          throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+        }
+
+        const content = result.content_analysis;
+        const contentFields = ["risk_level", "risk_score", "classification", "evidence", "limitations", "recommendations", "analysis_status", "transcript_used"];
+        if (!hasExactKeys(content, contentFields)
+          || !["low", "medium", "high", "insufficient_data"].includes(content.risk_level)
+          || (content.risk_score !== null && (!Number.isInteger(content.risk_score) || content.risk_score < 0 || content.risk_score > 100))
+          || !["no_strong_indicators", "potentially_suspicious", "insufficient_data"].includes(content.classification)
+          || !Array.isArray(content.evidence)
+          || !content.evidence.every(function (ev) { return hasExactKeys(ev, ["id", "title", "explanation"]) && isNonEmptyString(ev.id) && isNonEmptyString(ev.title) && isNonEmptyString(ev.explanation); })
+          || !Array.isArray(content.limitations) || content.limitations.length === 0 || !content.limitations.every(isNonEmptyString)
+          || !Array.isArray(content.recommendations) || content.recommendations.length === 0 || !content.recommendations.every(isNonEmptyString)
+          || !["completed", "insufficient_data"].includes(content.analysis_status)
+          || typeof content.transcript_used !== "string") {
+          throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+        }
+
+        if (content.analysis_status === "insufficient_data") {
+          if (content.risk_level !== "insufficient_data" || content.risk_score !== null || content.classification !== "insufficient_data") {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        } else {
+          if (content.risk_level === "insufficient_data" || content.risk_score === null) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+          const scoreRange = RISK_SCORE_RANGES[content.risk_level];
+          if (content.risk_score < scoreRange[0] || content.risk_score > scoreRange[1]) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+          const expectedClassification = content.risk_level === "low" ? "no_strong_indicators" : "potentially_suspicious";
+          if (content.classification !== expectedClassification) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        }
+
+        const auth = result.authenticity;
+        const authFields = ["status", "detail", "limitations"];
+        if (!hasExactKeys(auth, authFields)
+          || !["unavailable", "inconclusive"].includes(auth.status)
+          || typeof auth.detail !== "string"
+          || !Array.isArray(auth.limitations) || auth.limitations.length === 0 || !auth.limitations.every(isNonEmptyString)) {
           throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
         }
 
@@ -416,7 +432,7 @@
         ];
         const riskLevels = ["low", "medium", "high", "insufficient_data"];
         const analysisStatuses = ["completed", "insufficient_data"];
-        const ocrStatuses = ["completed", "no_text", "failed"];
+        const ocrStatuses = ["completed", "no_text", "unavailable", "failed"];
         const audioAnalysisStatuses = ["completed", "no_audio", "unavailable", "failed"];
         const speechStatuses = [
           "processed",
@@ -483,7 +499,7 @@
         }
 
         if (result.audio_result !== null) {
-          const audioFields = ["analysis_status", "speech_status", "noise_status", "language_code", "transcript", "error"];
+          const audioFields = ["analysis_status", "speech_status", "noise_status", "language_code", "transcript", "content_analysis", "error"];
           if (!hasExactKeys(result.audio_result, audioFields)
             || !audioAnalysisStatuses.includes(result.audio_result.analysis_status)
             || (result.audio_result.speech_status !== null && !speechStatuses.includes(result.audio_result.speech_status))
@@ -493,6 +509,23 @@
             || (result.audio_result.error !== null && typeof result.audio_result.error !== "string")) {
             throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
           }
+
+          const audioContent = result.audio_result.content_analysis;
+          if (audioContent !== null) {
+            const audioContentFields = ["risk_level", "risk_score", "classification", "evidence", "limitations", "recommendations", "analysis_status", "transcript_used"];
+            if (!hasExactKeys(audioContent, audioContentFields)
+              || !["low", "medium", "high", "insufficient_data"].includes(audioContent.risk_level)
+              || (audioContent.risk_score !== null && (!Number.isInteger(audioContent.risk_score) || audioContent.risk_score < 0 || audioContent.risk_score > 100))
+              || !["no_strong_indicators", "potentially_suspicious", "insufficient_data"].includes(audioContent.classification)
+              || !Array.isArray(audioContent.evidence)
+              || !audioContent.evidence.every(function (ev) { return hasExactKeys(ev, EVIDENCE_FIELDS) && isNonEmptyString(ev.id) && isNonEmptyString(ev.title) && isNonEmptyString(ev.explanation); })
+              || !Array.isArray(audioContent.limitations) || audioContent.limitations.length === 0 || !audioContent.limitations.every(isNonEmptyString)
+              || !Array.isArray(audioContent.recommendations) || audioContent.recommendations.length === 0 || !audioContent.recommendations.every(isNonEmptyString)
+              || !["completed", "insufficient_data"].includes(audioContent.analysis_status)
+              || typeof audioContent.transcript_used !== "string") {
+              throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+            }
+          }
         }
 
         for (const ev of result.evidence) {
@@ -500,6 +533,127 @@
             || !isNonEmptyString(ev.id)
             || !isNonEmptyString(ev.title)
             || !isNonEmptyString(ev.explanation)) {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        }
+
+        return result;
+      },
+      analyzeFile: async function (file, options) {
+        if (!file) {
+          throw new ApiClientError("invalid_request", "No file was provided.");
+        }
+
+        const fileName = typeof file.name === "string" ? file.name.trim() : "";
+        if (!fileName
+          || fileName.length > 255
+          || /[\/\\\u0000-\u001f\u007f-\u009f]/.test(fileName)) {
+          throw new ApiClientError("invalid_filename", "A valid filename is required.");
+        }
+
+        const extensionStart = fileName.lastIndexOf(".");
+        if (extensionStart === 0 || (extensionStart > 0 && !fileName.slice(0, extensionStart).trim())) {
+          throw new ApiClientError("invalid_filename", "A valid filename is required.");
+        }
+        const extension = extensionStart > 0
+          ? fileName.slice(extensionStart).toLowerCase()
+          : "";
+        if (![".txt", ".md", ".log", ".csv", ".json", ".xml", ".html", ".htm", ".rtf", ".ini", ".conf", ".yaml", ".yml", ".toml",
+             ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif", ".gif", ".avif"].includes(extension)) {
+          throw new ApiClientError("unsupported_extension", "The file extension is not supported.");
+        }
+
+        const formData = new FormData();
+        formData.append("file", file, fileName);
+
+        let response;
+        try {
+          response = await fetchImpl(baseUrl + "/api/v1/analyze/file", {
+            method: "POST",
+            body: formData,
+            signal: options && options.signal
+          });
+        } catch (_error) {
+          throw new ApiClientError("network_error", "Unable to reach the Mirsad API.");
+        }
+
+        if (!response || !response.ok) {
+          const status = response && Number.isInteger(response.status)
+            ? response.status
+            : undefined;
+          throw new ApiClientError(
+            "http_error",
+            status === undefined
+              ? "The Mirsad API returned an unsuccessful response."
+              : "The Mirsad API returned HTTP " + status + ".",
+            status
+          );
+        }
+
+        let result;
+        try {
+          result = await response.json();
+        } catch (_error) {
+          throw new ApiClientError("invalid_json", "The Mirsad API returned invalid JSON.");
+        }
+
+        const rootFields = [
+          "media_type",
+          "file_name",
+          "file_size_bytes",
+          "content_type",
+          "analysis_status",
+          "risk_level",
+          "risk_score",
+          "classification",
+          "evidence",
+          "limitations",
+          "recommendations",
+          "extracted_text",
+          "analysis_status_detail"
+        ];
+        const contentTypes = ["text", "image", "binary", "unsupported"];
+        const riskLevels = ["low", "medium", "high", "insufficient_data"];
+        const analysisStatuses = ["completed", "insufficient_data"];
+        const classifications = ["no_strong_indicators", "potentially_suspicious", "insufficient_data"];
+        if (!hasExactKeys(result, rootFields)
+          || result.media_type !== "file"
+          || typeof result.file_name !== "string" || !result.file_name
+          || typeof result.file_size_bytes !== "number"
+          || !Number.isInteger(result.file_size_bytes)
+          || result.file_size_bytes < 0
+          || !contentTypes.includes(result.content_type)
+          || !analysisStatuses.includes(result.analysis_status)
+          || !riskLevels.includes(result.risk_level)
+          || (result.risk_score !== null && (!Number.isInteger(result.risk_score)
+            || result.risk_score < 0
+            || result.risk_score > 100))
+          || !classifications.includes(result.classification)
+          || !Array.isArray(result.evidence)
+          || !result.evidence.every(function (ev) {
+            return hasExactKeys(ev, EVIDENCE_FIELDS)
+              && isNonEmptyString(ev.id)
+              && isNonEmptyString(ev.title)
+              && isNonEmptyString(ev.explanation);
+          })
+          || !Array.isArray(result.limitations)
+          || result.limitations.length === 0
+          || !result.limitations.every(isNonEmptyString)
+          || !Array.isArray(result.recommendations)
+          || result.recommendations.length === 0
+          || !result.recommendations.every(isNonEmptyString)
+          || (result.extracted_text !== null && typeof result.extracted_text !== "string")
+          || (result.analysis_status_detail !== null
+            && typeof result.analysis_status_detail !== "string")) {
+          throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+        }
+
+        if (result.analysis_status === "insufficient_data") {
+          if (result.risk_level !== "insufficient_data" || result.risk_score !== null || result.classification !== "insufficient_data") {
+            throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
+          }
+        } else {
+          if (result.risk_level === "insufficient_data" || result.risk_score === null) {
             throw new ApiClientError("invalid_response", "The Mirsad API returned an invalid response.");
           }
         }

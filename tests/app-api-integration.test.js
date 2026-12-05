@@ -448,7 +448,7 @@ test("message reports keep normal and high scores in a clear order without confi
     );
     assert.equal(
       summary.children.find(function (child) { return child.className === "risk-score"; }).textContent,
-      "مؤشر المخاطر: " + testCase.risk_score + " من 100"
+      "مؤشر المخاطر: " + testCase.risk_score + " / 100"
     );
     assert.equal(
       summary.children.find(function (child) { return child.className === "risk-score-note"; }).textContent,
@@ -801,7 +801,7 @@ test("URL results display the submitted URL and HTTP evidence", async function (
     const evidence = sections[2];
     assert.equal(score.textContent, "مؤشر المخاطر: "
       + (submittedUrl.includes("user:pass@") ? "90" : submittedUrl.startsWith("http://") ? "10" : "0")
-      + " من 100");
+      + " / 100");
     assert.equal(summary.children.find(function (child) {
       return child.className === "risk-label";
     }).textContent, "مستوى المخاطر: " + (submittedUrl.includes("user:pass@") ? "مرتفع" : "منخفض"));
@@ -862,7 +862,7 @@ test("URL reports explain technical indicators and limits in everyday Arabic", a
   assert.doesNotMatch(reportText(card), /Punycode|IP مباشر|HTTPS|قواعد محلية|تسجيل النطاق/);
   assert.equal(reportSections(card)[1].children.find(function (child) {
     return child.className === "risk-score";
-  }).textContent, "مؤشر المخاطر: 70 من 100");
+  }).textContent, "مؤشر المخاطر: 70 / 100");
 });
 
 test("insufficient URL reports explain the missing analysis without inventing a score", async function () {
@@ -1347,7 +1347,7 @@ test("image reports show read status and extracted text before the shared normal
     }).textContent, testCase.level);
     assert.equal(summary.children.find(function (child) {
       return child.className === "risk-score";
-    }).textContent, "مؤشر المخاطر: " + testCase.risk_score + " من 100");
+    }).textContent, "مؤشر المخاطر: " + testCase.risk_score + " / 100");
     assert.match(reportText(imageCard), /لا يقيّم بقية الصورة أو الشعارات أو مصدرها/);
     assert.doesNotMatch(reportText(imageCard), /OCR|Python|FastAPI|مستوى الثقة/);
   }

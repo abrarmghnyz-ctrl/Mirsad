@@ -34,6 +34,7 @@ artifacts/
 *.pth
 *.h5
 *.gguf
+!backend/app/models/
 
 # Runtime data and temporary uploads
 uploads/
@@ -45,3 +46,14 @@ logs/
 # Test and coverage output
 .coverage
 htmlcov/
+
+# Local IDE/tooling config
+.kilo/
+
+# Root-level temporary test files
+test_audio.*
+test_video_*.mp4
+debug_vp.js
+tmp_test.py
+tmp_timing.py
+tmp_video.py

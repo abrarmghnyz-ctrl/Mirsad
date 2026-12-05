@@ -195,21 +195,38 @@ test("all approved response fields are required", async function () {
 
 test("validateAudio posts a WAV as multipart data without setting Content-Type", async function () {
   const expected = {
-    feature: "experimental_audio_input_validation",
-    status: "validated",
-    format: "WAV",
-    codec: "pcm_s16le",
-    sample_rate_hz: 8000,
-    channel_count: 1,
-    channel_layout: "mono",
-    duration_seconds: 0.25,
-    samples_per_channel: 2000,
-    data_bytes: 4000,
-    file_size_bytes: 4044,
-    speech_status: "processed",
-    noise_status: "not_significant",
-    language_code: "en",
-    transcript: "A synthetic example."
+    feature: "audio_security_analysis",
+    status: "completed",
+    technical_validation: {
+      format: "WAV",
+      codec: "pcm_s16le",
+      sample_rate_hz: 8000,
+      channel_count: 1,
+      channel_layout: "mono",
+      duration_seconds: 0.25,
+      samples_per_channel: 2000,
+      data_bytes: 4000,
+      file_size_bytes: 4044,
+      speech_status: "processed",
+      noise_status: "not_significant",
+      language_code: "en",
+      transcript: "A synthetic example."
+    },
+    content_analysis: {
+      risk_level: "low",
+      risk_score: 0,
+      classification: "no_strong_indicators",
+      evidence: [],
+      limitations: ["Test limitation."],
+      recommendations: ["Test recommendation."],
+      analysis_status: "completed",
+      transcript_used: "A synthetic example."
+    },
+    authenticity: {
+      status: "unavailable",
+      detail: "Test detail.",
+      limitations: ["Test limitation."]
+    }
   };
   const previousFormData = global.FormData;
   const appended = [];
@@ -306,4 +323,259 @@ test("validateAudio rejects empty filenames and unsupported extensions before se
     return true;
   });
   assert.equal(fetchCalls, 0);
+});
+
+function validVideoResponse(overrides) {
+  return Object.assign({
+    media_type: "video",
+    analysis_status: "completed",
+    container_format: "mp4",
+    duration_seconds: 2.5,
+    width: 160,
+    height: 120,
+    frame_rate: 30,
+    video_codec: "h264",
+    has_audio: true,
+    audio_codec: "aac",
+    audio_sample_rate: 16000,
+    audio_channel_count: 1,
+    audio_channel_layout: "mono",
+    frame_count: 10,
+    analyzed_frame_count: 10,
+    frame_results: [
+      {
+        index: 0,
+        timestamp_seconds: 0,
+        ocr_status: "no_text",
+        extracted_text: "",
+        text_analysis: null,
+        ocr_error: null
+      }
+    ],
+    audio_result: {
+      analysis_status: "completed",
+      speech_status: "processed",
+      noise_status: "not_significant",
+      language_code: "ar",
+      transcript: "نص تجريبي",
+      content_analysis: {
+        risk_level: "low",
+        risk_score: 0,
+        classification: "no_strong_indicators",
+        evidence: [],
+        limitations: ["Local transcript analysis cannot guarantee safety."],
+        recommendations: ["Verify the speaker independently."],
+        analysis_status: "completed",
+        transcript_used: "نص تجريبي"
+      },
+      error: null
+    },
+    overall_risk_level: "low",
+    overall_risk_score: 0,
+    evidence: [],
+    limitations: ["تحليل تجريبي."],
+    recommendations: ["تحقق من المصدر."],
+    analysis_status_detail: null
+  }, overrides || {});
+}
+
+test("analyzeVideo posts a video as multipart data without setting Content-Type", async function () {
+  const expected = validVideoResponse();
+  let captured;
+  const previousFormData = global.FormData;
+  const appended = [];
+  class FakeFormData {
+    append(name, value, filename) {
+      appended.push([name, value, filename]);
+    }
+  }
+  global.FormData = FakeFormData;
+
+  try {
+    const client = clientWithFetch(async function (url, options) {
+      captured = { url: url, options: options };
+      return responseWithJson(expected);
+    });
+    const videoFile = { name: "sample.mp4" };
+
+    const result = await client.analyzeVideo(videoFile, "edited-name.mp4");
+
+    assert.equal(captured.url, "http://api.test/api/v1/analyze/media/video");
+    assert.equal(captured.options.method, "POST");
+    assert.equal(captured.options.body instanceof FakeFormData, true);
+    assert.equal(Object.hasOwn(captured.options, "headers"), false);
+    assert.deepEqual(appended, [["file", videoFile, "edited-name.mp4"]]);
+    assert.deepEqual(result, expected);
+  } finally {
+    global.FormData = previousFormData;
+  }
+});
+
+test("analyzeVideo accepts audio content_analysis evidence in the response", async function () {
+  const expected = validVideoResponse({
+    audio_result: {
+      analysis_status: "completed",
+      speech_status: "processed",
+      noise_status: "not_significant",
+      language_code: "ar",
+      transcript: "كلمة المرور ورمز التحقق",
+      content_analysis: {
+        risk_level: "high",
+        risk_score: 70,
+        classification: "potentially_suspicious",
+        evidence: [{
+          id: "credential-request",
+          title: "طلب بيانات اعتماد",
+          explanation: "يطلب النص الصوتي كلمة مرور أو رمز تحقق."
+        }],
+        limitations: ["التحليل المحلي للنص الصوتي محدود."],
+        recommendations: ["لا تشارك كلمة المرور."],
+        analysis_status: "completed",
+        transcript_used: "كلمة المرور ورمز التحقق"
+      },
+      error: null
+    },
+    overall_risk_level: "high",
+    overall_risk_score: 70,
+    evidence: [{
+      id: "credential-request",
+      title: "طلب بيانات اعتماد",
+      explanation: "يطلب النص الصوتي كلمة مرور أو رمز تحقق."
+    }]
+  });
+  const client = clientWithFetch(async function () {
+    return responseWithJson(expected);
+  });
+  const result = await client.analyzeVideo(new Blob(["fake-video"], { type: "video/mp4" }), "sample.mp4");
+  assert.deepEqual(result, expected);
+  assert.equal(result.audio_result.content_analysis.risk_level, "high");
+  assert.equal(result.evidence[0].id, "credential-request");
+});
+
+test("analyzeVideo rejects audio_result with an undeclared extra field", async function () {
+  const invalid = Object.assign(validVideoResponse(), {
+    audio_result: Object.assign(validVideoResponse().audio_result, { undeclared: true })
+  });
+  const client = clientWithFetch(async function () {
+    return responseWithJson(invalid);
+  });
+  await assert.rejects(client.analyzeVideo(new Blob(["fake-video"], { type: "video/mp4" }), "sample.mp4"), function (error) {
+    assert.equal(error.code, "invalid_response");
+    return true;
+  });
+});
+
+test("analyzeVideo rejects invalid content_analysis shape", async function () {
+  const invalid = Object.assign(validVideoResponse(), {
+    audio_result: Object.assign(validVideoResponse().audio_result, {
+      content_analysis: Object.assign(validVideoResponse().audio_result.content_analysis, { extra: true })
+    })
+  });
+  const client = clientWithFetch(async function () {
+    return responseWithJson(invalid);
+  });
+  await assert.rejects(client.analyzeVideo(new Blob(["fake-video"], { type: "video/mp4" }), "sample.mp4"), function (error) {
+    assert.equal(error.code, "invalid_response");
+    return true;
+  });
+});
+
+test("analyzeVideo accepts unavailable OCR frame status", async function () {
+  const expected = validVideoResponse({
+    frame_results: [
+      {
+        index: 0,
+        timestamp_seconds: 0,
+        ocr_status: "unavailable",
+        extracted_text: "",
+        text_analysis: null,
+        ocr_error: "أداة استخراج النصوص غير متاحة."
+      }
+    ]
+  });
+  const client = clientWithFetch(async function () {
+    return responseWithJson(expected);
+  });
+  const result = await client.analyzeVideo(new Blob(["fake-video"], { type: "video/mp4" }), "sample.mp4");
+  assert.equal(result.frame_results[0].ocr_status, "unavailable");
+});
+
+function validFileResponse(overrides) {
+  return Object.assign({
+    media_type: "file",
+    file_name: "note.txt",
+    file_size_bytes: 24,
+    content_type: "text",
+    analysis_status: "completed",
+    risk_level: "low",
+    risk_score: 0,
+    classification: "no_strong_indicators",
+    evidence: [],
+    limitations: ["Local heuristic analysis cannot guarantee safety."],
+    recommendations: ["Verify the sender independently."],
+    extracted_text: "A safe note.",
+    analysis_status_detail: null
+  }, overrides || {});
+}
+
+test("analyzeFile posts a file as multipart data without setting Content-Type", async function () {
+  const expected = validFileResponse();
+  let captured;
+  const previousFormData = global.FormData;
+  const appended = [];
+  class FakeFormData {
+    append(name, value, filename) {
+      appended.push([name, value, filename]);
+    }
+  }
+  global.FormData = FakeFormData;
+
+  try {
+    const client = clientWithFetch(async function (url, options) {
+      captured = { url: url, options: options };
+      return responseWithJson(expected);
+    });
+    const file = { name: "note.txt" };
+
+    const result = await client.analyzeFile(file);
+
+    assert.equal(captured.url, "http://api.test/api/v1/analyze/file");
+    assert.equal(captured.options.method, "POST");
+    assert.equal(captured.options.body instanceof FakeFormData, true);
+    assert.equal(Object.hasOwn(captured.options, "headers"), false);
+    assert.deepEqual(appended, [["file", file, "note.txt"]]);
+    assert.deepEqual(result, expected);
+  } finally {
+    global.FormData = previousFormData;
+  }
+});
+
+test("analyzeFile rejects unsupported extension", async function () {
+  const client = clientWithFetch(async function () {
+    return responseWithJson(validFileResponse());
+  });
+  await assert.rejects(client.analyzeFile({ name: "script.exe" }), function (error) {
+    assert.equal(error.code, "unsupported_extension");
+    return true;
+  });
+});
+
+test("analyzeFile rejects invalid filename", async function () {
+  const client = clientWithFetch(async function () {
+    return responseWithJson(validFileResponse());
+  });
+  await assert.rejects(client.analyzeFile({ name: "../evil.txt" }), function (error) {
+    assert.equal(error.code, "invalid_filename");
+    return true;
+  });
+});
+
+test("analyzeFile rejects missing file", async function () {
+  const client = clientWithFetch(async function () {
+    return responseWithJson(validFileResponse());
+  });
+  await assert.rejects(client.analyzeFile(null), function (error) {
+    assert.equal(error.code, "invalid_request");
+    return true;
+  });
 });

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071522">
-  <meta name="description" content="مرصاد: منصة توعوية لتحليل مؤشرات الاحتيال والتصيد في الرسائل والروابط.">
-  <title>مرصاد | وعيٌ رقمي يبدأ بالتحقق</title>
+  <meta name="description" content="مرصاد: منصة عربية لتحليل الاحتيال والمحتوى المشبوه في النصوص والروابط والصور والملفات والصوت والفيديو.">
+  <title>مرصاد | منصة عربية لتحليل الاحتيال والمحتوى المشبوه</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,20 +17,20 @@
     <div class="container header-inner">
       <a class="brand" href="#home" aria-label="مرصاد - الصفحة الرئيسية">
         <span class="brand-mark" aria-hidden="true">م</span>
-        <span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span>
+        <span><strong>مِرصاد</strong><small>واعٍ رقمي يبدأ بالتحقق</small></span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
         <span></span><span></span><span></span>
       </button>
       <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
         <a href="index.html" aria-current="page">الرئيسية</a>
-        <a href="pages/messages.html">فحص رسالة</a>
-        <a href="pages/links.html">فحص رابط</a>
-        <a href="pages/images.html">فحص صورة</a>
+        <a href="pages/about.html">عن مرصاد</a>
+        <a href="pages/links.html">فحص الرابط</a>
+        <a href="pages/messages.html">فحص الرسالة</a>
+        <a href="pages/files.html">فحص الملف</a>
+        <a href="pages/images.html">فحص الصورة</a>
         <a href="pages/audio.html">فحص الصوت</a>
         <a href="pages/video.html">فحص الفيديو</a>
-        <a href="pages/reports.html">التقارير</a>
-        <a href="pages/about.html">عن مرصاد</a>
       </nav>
       <a class="header-cta" href="pages/messages.html">ابدأ الفحص <span aria-hidden="true">←</span></a>
     </div>
@@ -40,44 +40,61 @@
     <section class="hero section-shell" id="home">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="status-dot"></span> منصة توعوية عربية للأمن الرقمي</div>
-          <h1>توقّف لحظة.<br><span>تحقّق قبل أن تثق.</span></h1>
-          <p class="hero-lede">مرصاد يساعدك على قراءة مؤشرات الاحتيال والتصيد في الرسائل والروابط، ويشرح لك ما الذي يستحق الانتباه — لتتخذ قرارك بوعي.</p>
+          <div class="eyebrow"><span class="status-dot"></span> منصة عربية لتحليل الاحتيال والمحتوى المشبوه</div>
+          <h1>توقف للحظة.<br><span>تحقق قبل أن تثق.</span></h1>
+          <p class="hero-lede">مرصاد يساعدك على قراءة مؤشرات الاحتيال والتصيّد في الرسائل والروابط والصور والملفات والصوت والفيديو، ويشرح لك ما يستحق الانتباه — لاتخاذ قرارك بوعي.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="pages/messages.html">افحص رسالة <span aria-hidden="true">←</span></a>
-            <a class="button button-quiet" href="pages/links.html">افحص رابطاً <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-note"><span aria-hidden="true">✦</span> تحليل توعوي قائم على قواعد واضحة، دون فتح الروابط.</div>
-          <p class="data-disclosure">عند الفحص، يُرسل نص الرسالة أو عنوان الرابط الذي تقدّمه إلى خادم التحليل (Python / FastAPI). في الإعداد الافتراضي الحالي، يعمل الخادم على جهازك. تجنّب تضمين كلمات المرور أو بيانات الدخول أو المعلومات الشخصية الحساسة في المحتوى المُرسل.</p>
+          <div class="hero-note"><span aria-hidden="true">✦</span> تحليل توعوي قائم على قواعد ومؤشرات واضحة، بدون فتح الروابط.</div>
+          <p class="data-disclosure">عند الفحص، يُرسل نص الرسالة أو عنوان الرابط الذي تقدمه إلى خدمة التحليل (Python / FastAPI). في الإعداد الافتراضي الحالي، يعمل الخادم على جهازك. تجنّب تضمين كلمات المرور أو بيانات الدخول أو المعلومات الشخصية الحساسة في المحتوى المرسل.</p>
         </div>
         <div class="hero-visual" aria-label="رسم توضيحي لدرع رقمي">
           <div class="visual-orbit orbit-one"></div>
           <div class="visual-orbit orbit-two"></div>
           <div class="visual-card">
-            <div class="visual-card-top"><span class="mini-icon">◈</span><span>مؤشر التحقق</span><span class="live-pill">نشط</span></div>
+            <div class="visual-card-top"><span class="mini-icon">◆</span><span>مؤشر التحقق</span><span class="live-pill">نشط</span></div>
             <div class="shield-wrap"><div class="shield">✓</div><span class="scan-line"></span></div>
             <div class="visual-card-bottom"><span>الوعي هو خط الدفاع الأول</span><span class="tiny-bars"><i></i><i></i><i></i><i></i></span></div>
           </div>
-          <span class="float-tag tag-top"><span>⌁</span> افحص قبل النقر</span>
+          <span class="float-tag tag-top"><span>⌁</span> تحقق قبل النقر</span>
           <span class="float-tag tag-bottom"><span>◎</span> قرارك لك</span>
           <div class="visual-cross cross-one">+</div><div class="visual-cross cross-two">+</div>
         </div>
       </div>
       <div class="container trust-row">
-        <span>مرصاد لا يستبدل حكمك — بل يمنحك مؤشرات أوضح</span>
-        <div><span class="trust-icon">◉</span> لا نفتح الروابط</div><div><span class="trust-icon">⌑</span> لا تُدخل كلمات مرور</div><div><span class="trust-icon">✳</span> تفسير مفهوم</div>
+        <span>مرصاد لا يحلّ محل حكمك — بل يمنحك مؤشرات أوضح</span>
+        <div><span class="trust-icon">◉</span> لا نفتح الروابط</div>
+        <div><span class="trust-icon">⌖</span> لا ندخل كلمات مرور</div>
+        <div><span class="trust-icon">✱</span> تفسير مفهوم</div>
+      </div>
+    </section>
+
+    <section class="section-shell feature-section" id="services">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">الخدمات</span><h2>ست قنوات <span>للتحليل</span></h2></div>
+          <p>اختر نوع المحتوى الذي تريد فحصه. كل خدمة تُحلّل المؤشرات ذات الصلة وتشرح سبب التنبيه.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon">✉</div><h3>رسائل</h3><p>تحليل نص الرسائل والبريد للبحث عن مؤشرات تصيّد واحتيال.</p><a href="pages/messages.html">فتح الفحص</a></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon">🔗</div><h3>روابط</h3><p>فحص عناوين URL والكشف عن بنية مشبوهة دون فتح الرابط.</p><a href="pages/links.html">فتح الفحص</a></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon">🖼</div><h3>صور</h3><p>تحليل الصور والبحث عن نصوص أو مؤشرات بصرية مشبوهة.</p><a href="pages/images.html">فتح الفحص</a></article>
+          <article class="step-card"><span class="step-number">04</span><div class="step-icon">▧</div><h3>ملفات</h3><p>فحص الملفات النصية والصور وقراءة محتواها للبحث عن مؤشرات مشبوهة.</p><a href="pages/files.html">فتح الفحص</a></article>
+          <article class="step-card"><span class="step-number">05</span><div class="step-icon">🔊</div><h3>صوت</h3><p>تحليل الملفات الصوتية والكشف عن كلام أو ضوضاء أو محتوى مشبوه.</p><a href="pages/audio.html">فتح الفحص</a></article>
+          <article class="step-card"><span class="step-number">06</span><div class="step-icon">🎬</div><h3>فيديو</h3><p>تحليل إطارات الفيديو والمسار الصوتي للبحث عن محتوى مشبوه.</p><a href="pages/video.html">فتح الفحص</a></article>
+        </div>
       </div>
     </section>
 
     <section class="section-shell feature-section" id="how-it-works">
       <div class="container">
         <div class="section-heading">
-          <div><span class="eyebrow">ببساطة ووضوح</span><h2>من الشك إلى <span>خطوة آمنة</span></h2></div>
-          <p>لا يحتاج الأمر إلى خبرة تقنية. أرسل النص أو الرابط كما وصلك، واقرأ المؤشرات والنصائح قبل اتخاذ أي إجراء.</p>
+          <div><span class="eyebrow">بساطة ووضوح</span><h2>من الشك إلى <span>خطوة آمنة</span></h2></div>
+          <p>لا يتطلب الأمر خبرة تقنية. أرسل المحتوى، اقرأ المؤشرات، ثم اتخذ قرارك.</p>
         </div>
         <div class="steps-grid">
-          <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>أدخل المحتوى</h3><p>انسخ الرسالة أو عنوان الرابط المشكوك فيه. لا تضغط عليه ولا تفتحه.</p></article>
-          <article class="step-card"><span class="step-number">02</span><div class="step-icon">⌘</div><h3>نحلّل المؤشرات</h3><p>يحلّل خادم Python / FastAPI أنماط الاستعجال والطلبات الحساسة وبنية الرابط.</p></article>
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌬</div><h3>أدخل المحتوى</h3><p>انسخ الرسالة أو أدخل عنوان الرابط أو ارفع ملفاً. لا تضغط عليه ولا تفتحه.</p></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon">⌖</div><h3>نحلّل المؤشرات</h3><p>يحلّل خدمة Python / FastAPI أنماط الاستعجال والطلبات الحساسة وبُنية الرابط.</p></article>
           <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>اختر بوعي</h3><p>اطّلع على مستوى الخطر وسبب التنبيه، ثم اتبع الإرشادات المناسبة.</p></article>
         </div>
       </div>
@@ -85,23 +102,29 @@
 
     <section class="section-shell awareness-section" id="awareness">
       <div class="container awareness-panel">
-        <div><span class="eyebrow">تذكّر دائماً</span><h2>ثلاث عادات تصنع <span>فرقاً كبيراً</span></h2></div>
+        <div><span class="eyebrow">تذكّر دائماً</span><h2>ثلاث عادات <span>تصنع فرقاً كبيراً</span></h2></div>
         <div class="awareness-items">
-          <article><span>01</span><div><h3>تحقّق من المصدر</h3><p>تواصل مع الجهة عبر تطبيقها أو رقمها الرسمي، لا عبر بيانات الرسالة.</p></div></article>
-          <article><span>02</span><div><h3>احمِ رموزك</h3><p>لا تشارك كلمة المرور أو رمز التحقق لمرة واحدة مع أي شخص.</p></div></article>
-          <article><span>03</span><div><h3>لا تدع الاستعجال يقرر</h3><p>المهلة القصيرة والتهديد أو الجائزة المفاجئة إشارات تستحق التوقف.</p></div></article>
+          <article><span>01</span><div><h3>تحقق من المصدر</h3><p>تواصل مع الجهة عبر تطبيقها أو رقمها الرسمي، لا عبر بيانات الرسالة.</p></div></article>
+          <article><span>02</span><div><h3>احمِ رموزك</h3><p>لا تشارك كلمة المرور أو رمز التحقق لأي شخص.</p></div></article>
+          <article><span>03</span><div><h3>لا تدع الاستعجال يقرر</h3><p>الوقت القصير والتهديد أو الجائزة المفاجئة مؤشرات تستحق التوقف.</p></div></article>
         </div>
+      </div>
+    </section>
+
+    <section class="section-shell" id="disclaimer">
+      <div class="container">
+        <p class="data-disclosure">النتائج التي يقدمها مرصاد هي مؤشرات للمساعدة في المراجعة، وليست ضماناً أو إثباتاً قاطعاً للاحتيال. استخدمها كأداة توعية ودعم للقرار، وليس كبديل عن حكمك أو عن إجراءات التحقق الرسمية.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-main">
-      <a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>وعيٌ رقمي يبدأ بالتحقق</small></span></a>
-      <p>نموذج توعوي أولي لمشروع مرصاد — شِراع 2026.<br>تحليلاته إرشادية ولا تضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
+      <a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مِرصاد</strong><small>واعٍ رقمي يبدأ بالتحقق</small></span></a>
+      <p>منصة عربية لتحليل الاحتيال والمحتوى المشبوه — نصوص، روابط، صور، ملفات، صوت، وفيديو.<br>تحليلاتها إرشادية ولا تتضمن سلامة المحتوى أو اكتشاف كل الاحتيالات.</p>
       <a href="#home" class="back-top">العودة للأعلى ↑</a>
     </div>
-    <div class="container footer-bottom"><span>© 2026 مرصاد — نموذج أولي</span><span>حافظ على خصوصيتك، تحقّق قبل النقر.</span></div>
+    <div class="container footer-bottom"><span>© 2026 مرصاد</span><span>احفظ على خصوصيتك، تحقق قبل النقر.</span></div>
   </footer>
 
   <script src="js/navigation.js"></script>

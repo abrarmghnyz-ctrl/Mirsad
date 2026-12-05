@@ -15,6 +15,10 @@ from faster_whisper.vad import VadOptions, get_speech_timestamps
 from backend.app.services.audio_formats import MODEL_SAMPLE_RATE
 from backend.app.services.audio_formats import ProcessableAudio, process_audio_file
 from backend.app.services.audio_validation import AudioValidationPolicy
+from backend.app.services.audio_content_analysis import (
+    AudioContentAnalysisResult,
+    analyze_audio_transcript,
+)
 
 
 SpeechStatus = Literal[
@@ -76,6 +80,7 @@ class CompletedAudioAnalysis:
     noise_status: NoiseStatus
     language_code: str | None
     transcript: str | None
+    content_analysis: AudioContentAnalysisResult | None
 
 
 _MODELS: dict[str, WhisperModel] = {}
@@ -442,6 +447,11 @@ def analyze_audio_file(
         )
     finally:
         decoded.pcm_s16le_16khz_mono.clear()
+
+    content_analysis = None
+    if analysis.transcript:
+        content_analysis = analyze_audio_transcript(analysis.transcript)
+
     return CompletedAudioAnalysis(
         audio_format=decoded.audio_format,
         codec=decoded.codec,
@@ -456,4 +466,5 @@ def analyze_audio_file(
         noise_status=analysis.noise_status,
         language_code=analysis.language_code,
         transcript=analysis.transcript,
+        content_analysis=content_analysis,
     )

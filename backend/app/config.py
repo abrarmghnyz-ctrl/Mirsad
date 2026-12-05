@@ -23,7 +23,7 @@ DEFAULT_ALLOWED_AUDIO_CHANNEL_LAYOUTS = frozenset({"mono", "stereo"})
 DEFAULT_MAX_VIDEO_UPLOAD_BYTES = 100 * 1024 * 1024
 DEFAULT_MAX_VIDEO_REQUEST_BODY_BYTES = 105 * 1024 * 1024
 DEFAULT_MAX_VIDEO_DURATION_SECONDS = 300.0
-DEFAULT_MAX_VIDEO_FRAME_COUNT = 50
+DEFAULT_MAX_VIDEO_FRAME_COUNT = 10000
 DEFAULT_MAX_VIDEO_DIMENSION = 3840
 DEFAULT_MAX_VIDEO_PIXELS = 8_000_000
 DEFAULT_ALLOWED_VIDEO_CONTAINERS = frozenset(
@@ -35,6 +35,29 @@ DEFAULT_ALLOWED_VIDEO_CODECS = frozenset(
 DEFAULT_ALLOWED_VIDEO_AUDIO_CODECS = frozenset(
     {"aac", "mp3", "opus", "vorbis", "flac", "pcm_s16le", "pcm_s24le", "alac"}
 )
+DEFAULT_MAX_FILE_UPLOAD_BYTES = 10 * 1024 * 1024
+DEFAULT_ALLOWED_TEXT_EXTENSIONS = frozenset(
+    {
+        "txt",
+        "md",
+        "log",
+        "csv",
+        "json",
+        "xml",
+        "html",
+        "htm",
+        "rtf",
+        "ini",
+        "conf",
+        "yaml",
+        "yml",
+        "toml",
+    }
+)
+DEFAULT_ALLOWED_IMAGE_EXTENSIONS = frozenset(
+    {"png", "jpg", "jpeg", "webp", "bmp", "tiff", "tif", "gif", "avif"}
+)
+DEFAULT_ALLOWED_FILE_EXTENSIONS = DEFAULT_ALLOWED_TEXT_EXTENSIONS | DEFAULT_ALLOWED_IMAGE_EXTENSIONS
 
 
 @dataclass(frozen=True)
@@ -65,6 +88,8 @@ class BackendSettings:
     allowed_video_containers: frozenset[str]
     allowed_video_codecs: frozenset[str]
     allowed_video_audio_codecs: frozenset[str]
+    max_file_upload_bytes: int
+    allowed_file_extensions: frozenset[str]
 
 
 def get_backend_settings() -> BackendSettings:
@@ -186,4 +211,11 @@ def get_backend_settings() -> BackendSettings:
         allowed_video_containers=DEFAULT_ALLOWED_VIDEO_CONTAINERS,
         allowed_video_codecs=DEFAULT_ALLOWED_VIDEO_CODECS,
         allowed_video_audio_codecs=DEFAULT_ALLOWED_VIDEO_AUDIO_CODECS,
+        max_file_upload_bytes=int(
+            os.environ.get(
+                "MIRSAD_MAX_FILE_UPLOAD_BYTES",
+                str(DEFAULT_MAX_FILE_UPLOAD_BYTES),
+            )
+        ),
+        allowed_file_extensions=DEFAULT_ALLOWED_FILE_EXTENSIONS,
     )

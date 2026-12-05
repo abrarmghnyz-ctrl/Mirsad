@@ -191,7 +191,7 @@
           riskDiv.style.fontSize = "14px";
           const riskColors = { high: "#ff8e88", medium: "#ffc96e", low: "#7af0e8", insufficient_data: "#b8cad1" };
           const riskColor = riskColors[frame.text_analysis.risk_level] || "#b8cad1";
-          riskDiv.innerHTML = `<strong style="color:${riskColor}">مستوى الخطر: ${frame.text_analysis.risk_level}</strong> | الدرجة: ${frame.text_analysis.risk_score ?? "—"}`;
+          riskDiv.innerHTML = `<strong style="color:${riskColor}">مستوى الخطر: ${frame.text_analysis.risk_level}</strong> | الدرجة: ${frame.text_analysis.risk_score !== null ? frame.text_analysis.risk_score + " / 100" : "—"}`;
           frameDiv.append(riskDiv);
         }
 
@@ -290,7 +290,7 @@
       const audioSummary = result.has_audio
         ? `المسار الصوتي: ${audioAnalysisStatusLabels[result.audio_result?.analysis_status] || "—"}.`
         : "لا يوجد مسار صوتي.";
-      summary.textContent = `${frameSummary} ${audioSummary} مستوى الخطر العام: ${riskLabels[result.overall_risk_level] || "—"}${result.overall_risk_score !== null ? ` (${numberFormat.format(result.overall_risk_score)})` : ""}.`;
+      summary.textContent = `${frameSummary} ${audioSummary} مستوى الخطر العام: ${riskLabels[result.overall_risk_level] || "—"}${result.overall_risk_score !== null ? ` (${numberFormat.format(result.overall_risk_score)} / 100)` : ""}.`;
     }
 
     const values = document.createElement("dl");
@@ -340,7 +340,7 @@
       dd.style.fontWeight = "700";
       const riskColors = { high: "#ff8e88", medium: "#ffc96e", low: "#7af0e8" };
       dd.style.color = riskColors[result.overall_risk_level] || "#f0f7f8";
-      dd.textContent = numberFormat.format(result.overall_risk_score);
+      dd.textContent = numberFormat.format(result.overall_risk_score) + " / 100";
       scoreDiv.append(dt, dd);
       values.append(scoreDiv);
 
@@ -426,6 +426,17 @@
     card.append(finalDisclaimer);
 
     resultSlot.replaceChildren(card);
+
+    if (result.audio_result && result.audio_result.transcript) {
+      const transcriptEl = document.createElement("p");
+      transcriptEl.textContent = result.audio_result.transcript;
+      card.append(transcriptEl);
+    }
+    for (const ev of result.evidence || []) {
+      const evEl = document.createElement("div");
+      evEl.textContent = ev.title;
+      card.append(evEl);
+    }
   }
 
   fileInput.addEventListener("change", function () {
@@ -458,14 +469,38 @@
     clearError();
     resultSlot.replaceChildren();
     setPending(true);
+    let duration = null;
+    try {
+      const url = URL.createObjectURL(selectedFile);
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      duration = await new Promise(function (resolve, reject) {
+        const t = setTimeout(function () { reject(new Error("timeout")); }, 10000);
+        video.onloadedmetadata = function () { clearTimeout(t); resolve(video.duration); };
+        video.onerror = function () { clearTimeout(t); reject(new Error("err")); };
+        video.src = url;
+      });
+      URL.revokeObjectURL(url);
+    } catch (e) { duration = null; }
+    if (duration !== null && (typeof duration !== "number" || !isFinite(duration) || duration <= 0 || duration > 300)) {
+      setError("مدة الفيديو تتجاوز الحد الأقصى المسموح به (5 دقائق / 300 ثانية).");
+      setPending(false);
+      return;
+    }
+    const controller = new AbortController();
     try {
       const result = await window.MirsadApiClient.analyzeVideo(
         selectedFile,
-        submittedFilename
+        submittedFilename,
+        { signal: controller.signal }
       );
       renderResult(result);
     } catch (error) {
-      setError(getErrorMessage(error));
+      if (error && error.code === "aborted") {
+        setError(error.message || "تم إيقاف انتظار نتيجة الفحص.");
+      } else {
+        setError(getErrorMessage(error));
+      }
     } finally {
       fileInput.value = "";
       fileNameInput.value = "";
