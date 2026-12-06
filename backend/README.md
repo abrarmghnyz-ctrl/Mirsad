@@ -22,7 +22,9 @@ python -m venv .venv
 ## تشغيل الخادم
 
 ```powershell
-.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8001
+امر تشغيل الخادم:
+python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
 ## تشغيل الواجهة والـ Backend محلياً
